@@ -57,6 +57,12 @@ export default async function PostPage({ params }: Props) {
               <time dateTime={post.date}>{formatDate(post.date)}</time>
               <span aria-hidden>·</span>
               <span>{post.readMinutes} min read</span>
+              {post.deepMinutes > 0 && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>+{post.deepMinutes} min if you go deeper</span>
+                </>
+              )}
             </div>
             <h1 className={`display ${styles.title}`}>
               {title}

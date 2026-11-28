@@ -47,7 +47,8 @@ src/content/blog/     *.md posts (frontmatter: title, excerpt, date, tag, cover,
 src/components/blog/  PostBody (markdown renderer + custom elements), Ladder, TableOfContents,
                       diagrams/ + charts/ (static SVG), motion/ (animation kit: useClock, MotionFigure, math, road),
                       animations/ (animated client figures; see FEATURE_RECIPES §4.5)
-src/lib/blog.ts       getAllPosts/getPost/formatDate
+src/lib/blog.ts       getAllPosts/getPost/formatDate (readMinutes + deepMinutes)
+src/lib/layers.ts     splitLayers: `:::deep Title … :::` blocks for layered posts (pure, used by blog.ts and PostBody)
 public/blog/<slug>/   post images (add known sizes to IMAGE_SIZES in PostBody.tsx)
 src/lib/dmp/          config.ts (navigationMode), tokens.ts
 src/styles/dmp/       GlobalDmpStyles.ts

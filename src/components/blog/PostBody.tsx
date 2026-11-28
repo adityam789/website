@@ -24,6 +24,13 @@ import GroupRanking from './animations/GroupRanking';
 import Checkability from './animations/Checkability';
 import PixelsVsLatents from './animations/PixelsVsLatents';
 import RepresentationCollapse from './animations/RepresentationCollapse';
+import IndexScan from './animations/IndexScan';
+import IndexFanout from './animations/IndexFanout';
+import PartitionPruning from './animations/PartitionPruning';
+import Hotspot from './animations/Hotspot';
+import RingVsRanges from './animations/RingVsRanges';
+import ColocatedJoin from './animations/ColocatedJoin';
+import { splitLayers } from '@/lib/layers';
 import styles from './PostBody.module.css';
 
 /** Known image sizes (px) so next/image can reserve space without layout shift. */
@@ -143,6 +150,12 @@ const components: Components = {
     if (className === 'language-motion-checkability') return <Checkability />;
     if (className === 'language-motion-pixels-vs-latents') return <PixelsVsLatents />;
     if (className === 'language-motion-representation-collapse') return <RepresentationCollapse />;
+    if (className === 'language-motion-index-scan') return <IndexScan />;
+    if (className === 'language-motion-index-fanout') return <IndexFanout />;
+    if (className === 'language-motion-partition-pruning') return <PartitionPruning />;
+    if (className === 'language-motion-hotspot') return <Hotspot />;
+    if (className === 'language-motion-ring-vs-ranges') return <RingVsRanges />;
+    if (className === 'language-motion-colocated-join') return <ColocatedJoin />;
     if (className) {
       return (
         <pre className={styles.codeBlock}>
@@ -154,12 +167,34 @@ const components: Components = {
   },
 };
 
+function Md({ md }: { md: string }) {
+  return (
+    <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={components}>
+      {md}
+    </ReactMarkdown>
+  );
+}
+
 export default function PostBody({ content }: { content: string }) {
   return (
     <div className={styles.body}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={components}>
-        {content}
-      </ReactMarkdown>
+      {splitLayers(content).map((seg, i) =>
+        seg.kind === 'main' ? (
+          <Md key={i} md={seg.md} />
+        ) : (
+          // Layered posts: optional depth, collapsed by default; works without JS.
+          <details key={i} id={seg.id} className={styles.deep}>
+            <summary className={styles.deepSummary}>
+              <span className={styles.deepLabel}>go deeper</span>
+              <span className={styles.deepTitle}>{seg.title}</span>
+              <span className={styles.deepMeta}>{seg.minutes} min</span>
+            </summary>
+            <div className={`${styles.body} ${styles.deepBody}`}>
+              <Md md={seg.md} />
+            </div>
+          </details>
+        ),
+      )}
     </div>
   );
 }

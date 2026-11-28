@@ -73,3 +73,21 @@
     display: block;
   }
 }
+
+/* "go deeper" blocks in layered posts */
+.deepMark {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+.deep .link {
+  font-style: italic;
+}

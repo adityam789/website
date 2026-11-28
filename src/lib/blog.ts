@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import GithubSlugger from 'github-slugger';
+import { countWords, splitLayers, WPM } from './layers';
 
 const BLOG_DIR = path.join(process.cwd(), 'src', 'content', 'blog');
 
@@ -15,12 +16,16 @@ export interface PostMeta {
   coverAlt?: string;
   draft: boolean;
   readMinutes: number;
+  /** Extra minutes inside collapsed "go deeper" blocks (0 for ordinary posts). */
+  deepMinutes: number;
 }
 
 export interface TocItem {
   id: string;
   text: string;
   depth: 2 | 3;
+  /** A collapsed "go deeper" block rather than a heading. */
+  deep?: boolean;
 }
 
 export interface Post extends PostMeta {
@@ -32,18 +37,24 @@ function stripInline(s: string) {
   return s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').trim();
 }
 
-/** Extract h2/h3 headings (outside code fences) with ids matching rehype-slug. */
+/** Extract h2/h3 headings (outside code fences) with ids matching rehype-slug, plus "go deeper" blocks. */
 function buildToc(content: string): TocItem[] {
   const slugger = new GithubSlugger();
   const toc: TocItem[] = [];
-  let inFence = false;
-  for (const line of content.split('\n')) {
-    if (line.startsWith('```')) inFence = !inFence;
-    if (inFence) continue;
-    const m = /^(#{2,3})\s+(.*)$/.exec(line);
-    if (!m) continue;
-    const text = stripInline(m[2]);
-    toc.push({ id: slugger.slug(text), text, depth: m[1].length as 2 | 3 });
+  for (const seg of splitLayers(content)) {
+    if (seg.kind === 'deep') {
+      toc.push({ id: seg.id, text: seg.title, depth: 3, deep: true });
+      continue;
+    }
+    let inFence = false;
+    for (const line of seg.md.split('\n')) {
+      if (line.startsWith('```')) inFence = !inFence;
+      if (inFence) continue;
+      const m = /^(#{2,3})\s+(.*)$/.exec(line);
+      if (!m) continue;
+      const text = stripInline(m[2]);
+      toc.push({ id: slugger.slug(text), text, depth: m[1].length as 2 | 3 });
+    }
   }
   return toc;
 }
@@ -51,7 +62,9 @@ function buildToc(content: string): TocItem[] {
 function parse(slug: string): Post {
   const raw = fs.readFileSync(path.join(BLOG_DIR, `${slug}.md`), 'utf8');
   const { data, content } = matter(raw);
-  const words = content.replace(/```[\s\S]*?```/g, '').split(/\s+/).filter(Boolean).length;
+  const segs = splitLayers(content);
+  const words = segs.filter(s => s.kind === 'main').reduce((n, s) => n + countWords(s.md), 0);
+  const deepWords = segs.filter(s => s.kind === 'deep').reduce((n, s) => n + countWords(s.md), 0);
   return {
     slug,
     title: data.title,
@@ -61,7 +74,8 @@ function parse(slug: string): Post {
     cover: data.cover,
     coverAlt: data.coverAlt,
     draft: Boolean(data.draft),
-    readMinutes: Math.max(1, Math.round(words / 220)),
+    readMinutes: Math.max(1, Math.round(words / WPM)),
+    deepMinutes: Math.round(deepWords / WPM),
     content,
     toc: buildToc(content),
   };
@@ -78,6 +92,7 @@ export function getAllPosts(): PostMeta[] {
     .map(p => ({
       slug: p.slug, title: p.title, excerpt: p.excerpt, date: p.date,
       tag: p.tag, cover: p.cover, coverAlt: p.coverAlt, draft: p.draft, readMinutes: p.readMinutes,
+      deepMinutes: p.deepMinutes,
     }));
 }
 
