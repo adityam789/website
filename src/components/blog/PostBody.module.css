@@ -316,3 +316,82 @@
     display: none;
   }
 }
+
+/* ── layered posts: "go deeper" blocks (:::deep … :::) ── */
+.deep {
+  margin: 2em 0 2.4em;
+  border: 0.5px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  scroll-margin-top: calc(var(--nav-h) + 24px);
+}
+
+.deepSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-sans);
+}
+
+.deepSummary::-webkit-details-marker {
+  display: none;
+}
+
+.deepSummary::after {
+  content: '+';
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.deep[open] > .deepSummary::after {
+  content: '−';
+}
+
+.deepSummary:hover .deepTitle {
+  color: var(--accent);
+}
+
+.deepSummary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.deepLabel {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.deepTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: color 0.15s;
+}
+
+.deepMeta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.deepBody {
+  padding: 0.2rem 1.1rem 0.6rem;
+  border-top: 0.5px solid var(--border);
+  font-size: clamp(17px, 1.35vw, 19px);
+}
+
+.deepBody > :first-child {
+  margin-top: 1em;
+}
