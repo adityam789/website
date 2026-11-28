@@ -11,7 +11,7 @@ Last week a few friends and I got stuck on one headline. A mathematician said he
 
 We landed somewhere I didn't expect. AI is going to take over **verifiable output in language**: proofs, code, anything where a checker can say yes or no. That's a lot of work, and it's growing. But that's what it is. It isn't human-like intelligence, and it doesn't replace everything a person does.
 
-Around the same time I was filling a notepad while listening to Yann LeCun on [Unsupervised Learning with Jacob Effron](https://www.youtube.com/watch?v=ngBraLDqzdI), with my own thoughts in the margins. This post is those notes, cleaned up and checked against the research. Some held up. Some didn't.
+That same week I listened to Yann LeCun on [Unsupervised Learning with Jacob Effron](https://www.youtube.com/watch?v=ngBraLDqzdI) and kept a running page of my own thoughts. This post goes back through them with the research open: what held up, what didn't, and what I'm still chewing on.
 
 ## The week a proof got checked by a machine
 
