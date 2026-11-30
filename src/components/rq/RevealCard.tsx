@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
 import type { RqQuestion } from '../../data/rq';
-import { isMatch, joinPicks } from '../../lib/rq/scoring';
+import { joinPicks, type RqAnswer } from '../../lib/rq/scoring';
 import styles from '../../app/rq/rq.module.css';
 
-/** Aditya's pick, quip and the match/twist badge (icon + words, never color alone). Next takes focus. */
-export default function RevealCard({ q, choice, line, last, onNext }: {
-  q: RqQuestion; choice: number; line: string; last: boolean; onNext: () => void;
+/** Aditya's pick, quip and the match/twist/original badge (icon + words, never color alone). Next takes focus. */
+export default function RevealCard({ q, answer, line, last, onNext }: {
+  q: RqQuestion; answer: RqAnswer; line: string; last: boolean; onNext: () => void;
 }) {
   const next = useRef<HTMLButtonElement>(null);
-  const match = isMatch(q, choice);
+  const match = answer.kind === 'match';
 
   useEffect(() => {
     const b = next.current;
@@ -20,7 +20,9 @@ export default function RevealCard({ q, choice, line, last, onNext }: {
 
   const badge = match
     ? <span className={`${styles.badge} ${styles.badgeMatch}`}>{q.type === 'guess' ? '✓ caught the lie' : "✓ it's a match"}</span>
-    : <span className={`${styles.badge} ${styles.badgeTwist}`}>↺ plot twist</span>;
+    : answer.kind === 'original'
+      ? <span className={`${styles.badge} ${styles.badgeOriginal}`}>✎ original</span>
+      : <span className={`${styles.badge} ${styles.badgeTwist}`}>↺ plot twist</span>;
 
   return (
     <div className={styles.card}>

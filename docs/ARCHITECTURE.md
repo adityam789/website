@@ -57,8 +57,8 @@ src/lib/blog.ts       getAllPosts/getPost/formatDate (readMinutes + deepMinutes)
 src/lib/layers.ts     splitLayers: `:::deep Title … :::` blocks for layered posts (pure, used by blog.ts and PostBody)
 public/blog/<slug>/   post images (add known sizes to IMAGE_SIZES in PostBody.tsx)
 src/lib/dmp/          config.ts (navigationMode), tokens.ts
-src/data/rq.ts        /rq questions, acts, tropes, line pools, platforms (client + server)
-src/lib/rq/           scoring.ts (isMatch, countMatches, tropeFor, normalizeContact; shared) · server.ts (server-only: start token, rate limit, escapeHtml)
+src/data/rq.ts        /rq questions, acts, style-based tropes, line pools (match/twist/original), platforms (client + server)
+src/lib/rq/           scoring.ts (scoreAnswer → match/twist/original, tally, tropeFor(tally), statsLine, datePlan, normalizeContact; shared) · server.ts (server-only: start token, rate limit, escapeHtml)
 src/components/rq/    QuizHeader (ChemistryMeter, ProgressBar), IntroCard, ActCard, QuestionCard, RevealCard, ResultCard, SendForm, DoneCard
 src/styles/dmp/       GlobalDmpStyles.ts
 public/               resume.pdf, cv.pdf (hybrid, the default), resumes/ (AI and backend versions; see RESUME_TRACKS), default create-next-app svgs (unused)
@@ -114,9 +114,9 @@ and the CV `.tex`.
 | `/blog/[slug]` | server (SSG) | Markdown post: `lib/blog.ts` (gray-matter frontmatter, TOC, read time) → `components/blog/PostBody` (react-markdown + remark-gfm + rehype-slug), sticky `TableOfContents`, cover image, OG/Twitter metadata |
 | `/contact` | client | Form `onSubmit` just `alert('Form submission coming soon!')` — not wired to anything |
 | `/dmp` | client | Not linked from nav/footer (hidden). Alt domain `mahi.run/dmp` in its OG metadata |
-| `/rq` | client | Meet-cute.exe quiz. Hidden like `/dmp`: Nav shows logo + toggle, Footer hidden, `noindex`, disallowed in robots, not in sitemap |
+| `/rq` | client | Meet-cute.exe quiz (every ending is a win: no score shown; write-ins; first-date card). Hidden like `/dmp`: Nav shows logo + toggle, Footer hidden, `noindex`, disallowed in robots, not in sitemap |
 | `/api/rq/start` | GET (dynamic) | Signed start timestamp |
-| `/api/rq` | POST (dynamic) | 8 KB cap, strict schema, honeypot + 30s time trap (silent 200), 5/hour per salted IP hash (in-memory, per instance), re-scores server-side, emails via Resend; logs only `{ok, matches, hasContact}` |
+| `/api/rq` | POST (dynamic) | 8 KB cap, strict schema, honeypot + 30s time trap (silent 200), 5/hour per salted IP hash (in-memory, per instance), answers are `{qid, choice}` or `{qid, text}` (write-ins, 1–120 chars, not on q08), re-scores kinds/tally/trope/date plan server-side, emails via Resend; logs only `{ok, matches, hasContact}` |
 
 ## /dmp deep dive
 `app/dmp/page.tsx` renders 4 "acts" in sequence. `lib/dmp/config.ts: navigationMode`:

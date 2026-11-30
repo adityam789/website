@@ -60,7 +60,6 @@
 .hearts { display: flex; gap: 2px; font-size: 13px; line-height: 1; }
 .heart { display: inline-block; color: var(--rq-ink-soft); }
 .heartOn { color: var(--rq-cherry); animation: heartPop 200ms var(--rq-ease-pop); }
-.twistTick { font-family: var(--rq-font-mono); font-size: 11px; color: var(--rq-ink-soft); }
 @keyframes heartPop { from { transform: scale(.6); } to { transform: scale(1); } }
 
 .progress { display: flex; gap: 3px; margin-bottom: 28px; }
@@ -142,6 +141,11 @@
   padding: 3px 6px; border-radius: 4px;
 }
 
+.optWrite { border-style: dashed; }
+.optWrite[aria-pressed="true"] { border-style: solid; background: var(--rq-blush); }
+.writein { display: grid; gap: 8px; margin-top: 10px; }
+.writein[hidden] { display: none; }
+
 @media (hover: none) { .keyhint { display: none; } }
 
 /* ─── Reveal ─── */
@@ -158,6 +162,7 @@
 }
 .badgeMatch { background: var(--rq-butter); color: var(--rq-on-butter); }
 .badgeTwist { background: var(--rq-blush); color: var(--rq-ink); }
+.badgeOriginal { background: var(--rq-paper); color: var(--rq-ink); border-style: dashed; }
 .root .pickedLabel { margin: 12px 0 0; }
 .root .pick { font-weight: 500; margin: 8px 0 4px; }
 .root .quip { font-family: var(--rq-font-display); font-style: italic; font-size: 18px; line-height: 1.35; margin: 0 0 6px; }
@@ -169,6 +174,16 @@
 
 .caret::after { content: "▍"; margin-left: 2px; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
+
+/* ─── Result: stats + first-date card ─── */
+.root .stats { font-family: var(--rq-font-mono); font-size: 12.5px; color: var(--rq-ink-soft); margin: 0 0 10px; }
+.datecard { border: 1.5px dashed var(--rq-ink); border-radius: var(--rq-radius-lg); padding: 16px; margin-top: 18px; }
+.root .datecard h3 { font-family: var(--rq-font-mono); font-weight: 400; font-size: 12.5px; color: var(--rq-cherry); margin: 0 0 10px; }
+.dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.dl dt { font-family: var(--rq-font-mono); font-size: 12.5px; color: var(--rq-ink-soft); padding-top: 3px; }
+.dl dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.dl dd small { font-family: var(--rq-font-mono); font-weight: 400; font-size: 11.5px; color: var(--rq-ink-soft); margin-left: 6px; white-space: nowrap; }
+.root .sendHint { text-align: center; margin: -2px 0 4px; }
 
 /* ─── Send form ─── */
 .label, .legend { display: block; font-weight: 500; margin: 16px 0 6px; padding: 0; }

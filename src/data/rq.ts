@@ -74,13 +74,26 @@ export const RQ_TWIST_LINES = [
   'Character development incoming.',
 ];
 
-/** Ordered high to low; the first band whose `min` the score reaches wins. */
-export const RQ_TROPES = [
-  { min: 10, key: 'written-in-the-stars', title: 'Written in the stars', blurb: 'Zero merge conflicts. Suspiciously compatible. Someone call the screenwriters.' },
-  { min: 7, key: 'slow-burn', title: 'Slow burn', blurb: 'Enough in common to vibe, enough different to keep it interesting. The best kind of movie.' },
-  { min: 4, key: 'enemies-to-lovers', title: 'Enemies-to-lovers arc', blurb: "We'd argue about pizza toppings and then split one anyway. Iconic, honestly." },
-  { min: 0, key: 'chaotic-meet-cute', title: 'Chaotic meet-cute', blurb: 'Total opposites. Plot twist pending. These are the movies people rewatch.' },
-] as const;
+export const RQ_ORIGINAL_LINES = [
+  'Noted for the script.',
+  'Okay, you wrote a better line than the writers.',
+  'Stealing this. With credit.',
+  "That's going in the director's cut.",
+];
+
+/** Every ending is a win: the trope comes from how they played (see tropeFor), never from a score. */
+export const RQ_TROPES = {
+  'written-in-the-stars': { title: 'Written in the stars', blurb: 'Same brain cell most of the way through. Suspiciously compatible. Someone call the screenwriters.' },
+  'main-character-energy': { title: 'Main character energy', blurb: 'You wrote your own lines. Directors love that. So do I.' },
+  'opposites-attract': { title: 'Opposites attract', blurb: 'Different picks, same movie. These are the ones people rewatch.' },
+  'slow-burn': { title: 'Slow burn', blurb: 'Enough in common to vibe, enough different to keep it interesting. The best kind of movie.' },
+  'enemies-to-lovers': { title: 'Enemies-to-lovers arc', blurb: "We'd argue about pizza toppings and then split one anyway. Iconic, honestly." },
+} as const;
+
+export type RqTropeKey = keyof typeof RQ_TROPES;
+
+/** Max length of a write-in answer. */
+export const RQ_WRITE_IN_MAX = 120;
 
 /** Handles first, phone last: dating-safety guidance advises against giving out a number early. */
 export const RQ_PLATFORMS = [
