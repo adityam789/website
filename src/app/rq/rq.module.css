@@ -59,7 +59,10 @@
 .meter { display: flex; align-items: center; gap: 6px; }
 .hearts { display: flex; gap: 2px; font-size: 13px; line-height: 1; }
 .heart { display: inline-block; color: var(--rq-ink-soft); }
-.heartOn { color: var(--rq-cherry); animation: heartPop 200ms var(--rq-ease-pop); }
+.heartOn { animation: heartPop 200ms var(--rq-ease-pop); }
+.heartMatch { color: var(--rq-cherry); }
+.heartTwist { color: var(--rq-ink); }
+.heartOriginal { color: var(--rq-butter); -webkit-text-stroke: .6px var(--rq-ink); }
 @keyframes heartPop { from { transform: scale(.6); } to { transform: scale(1); } }
 
 .progress { display: flex; gap: 3px; margin-bottom: 28px; }

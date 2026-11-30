@@ -17,12 +17,14 @@ function burst(from: HTMLElement) {
 }
 
 /** Every ending is a win: trope from play style, no score anywhere, plus the first-date card. */
-export default function ResultCard({ answers, onSend, onReplay }: {
-  answers: RqAnswer[]; onSend: () => void; onReplay: () => void;
+export default function ResultCard({ answers, seed, onSend, onReplay }: {
+  answers: RqAnswer[]; seed: number; onSend: () => void; onReplay: () => void;
 }) {
   const c = tally(answers);
   const t = tropeFor(c);
   const plan = datePlan(answers);
+  // Tropes with several blurbs rotate; `seed` is drawn once per run when the quiz starts.
+  const blurb = t.blurbs[seed % t.blurbs.length];
   const heading = useRef<HTMLHeadingElement>(null);
   const fired = useRef(false);
   const [copied, setCopied] = useState(false);
@@ -58,7 +60,7 @@ export default function ResultCard({ answers, onSend, onReplay }: {
         <h2 ref={heading} className={styles.display} tabIndex={-1}>{t.title}</h2>
         <hr className={styles.rule} />
         <p className={styles.stats}>{statsLine(c)}</p>
-        <p>{t.blurb}</p>
+        <p>{blurb}</p>
         <p className={styles.soft} style={{ margin: 0 }}>Finishing this is already a green flag.</p>
         <div className={styles.datecard}>
           <h3>our first date, written by your answers</h3>
