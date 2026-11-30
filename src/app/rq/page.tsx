@@ -84,7 +84,7 @@ export default function RqPage() {
     setI(0);
     setAnswers([]);
     setStartedAt(new Date().toISOString());
-    setSeed(Math.floor(Math.random() * RQ_LOADING.length));
+    setSeed(Math.floor(Math.random() * 1000));
     loadToken();
     setScreen({ name: 'act', act: 1 });
   }, [loadToken]);
@@ -94,7 +94,7 @@ export default function RqPage() {
     setI(saved.answers.length);
     setAnswers(saved.answers);
     setStartedAt(saved.startedAt);
-    setSeed(Math.floor(Math.random() * RQ_LOADING.length));
+    setSeed(Math.floor(Math.random() * 1000));
     if (saved.token) token.current = saved.token;
     else loadToken();
     setScreen({ name: 'question' });
@@ -156,7 +156,7 @@ export default function RqPage() {
           />
         )}
         {screen.name === 'result' && (
-          <ResultCard answers={answers} onSend={() => setScreen({ name: 'send' })} onReplay={start} />
+          <ResultCard answers={answers} seed={seed} onSend={() => setScreen({ name: 'send' })} onReplay={start} />
         )}
         {screen.name === 'send' && (
           <SendForm

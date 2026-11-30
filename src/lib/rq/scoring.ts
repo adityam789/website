@@ -29,7 +29,7 @@ export function tally(answers: RqAnswer[]): RqTally {
 }
 
 /** First rule that applies wins (SPEC §6). */
-export function tropeFor(c: RqTally): { key: RqTropeKey; title: string; blurb: string } {
+export function tropeFor(c: RqTally): { key: RqTropeKey; title: string; blurbs: readonly string[] } {
   const key: RqTropeKey =
     c.match >= 8 ? 'written-in-the-stars'
       : c.original >= 3 ? 'main-character-energy'

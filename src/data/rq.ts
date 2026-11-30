@@ -83,11 +83,22 @@ export const RQ_ORIGINAL_LINES = [
 
 /** Every ending is a win: the trope comes from how they played (see tropeFor), never from a score. */
 export const RQ_TROPES = {
-  'written-in-the-stars': { title: 'Written in the stars', blurb: 'Same brain cell most of the way through. Suspiciously compatible. Someone call the screenwriters.' },
-  'main-character-energy': { title: 'Main character energy', blurb: 'You wrote your own lines. Directors love that. So do I.' },
-  'opposites-attract': { title: 'Opposites attract', blurb: 'Different picks, same movie. These are the ones people rewatch.' },
-  'slow-burn': { title: 'Slow burn', blurb: 'Enough in common to vibe, enough different to keep it interesting. The best kind of movie.' },
-  'enemies-to-lovers': { title: 'Enemies-to-lovers arc', blurb: "We'd argue about pizza toppings and then split one anyway. Iconic, honestly." },
+  'written-in-the-stars': { title: 'Written in the stars', blurbs: ['Same brain cell most of the way through. Suspiciously compatible. Someone call the screenwriters.'] },
+  'main-character-energy': { title: 'Main character energy', blurbs: ['You wrote your own lines. Directors love that. So do I.'] },
+  'opposites-attract': { title: 'Opposites attract', blurbs: ['Different picks, same movie. These are the ones people rewatch.'] },
+  'slow-burn': { title: 'Slow burn', blurbs: ['Enough in common to vibe, enough different to keep it interesting. The best kind of movie.'] },
+  // Shown on rotation: one is picked at random on the result screen.
+  'enemies-to-lovers': {
+    title: 'Enemies-to-lovers arc',
+    blurbs: [
+      "We'd argue about pizza toppings and then split one anyway. Iconic, honestly.",
+      "We'd fight over the aux cord for an hour, then scream-sing the same song. Iconic, honestly.",
+      "Rival critics at the same taco truck. By the third taco, we're sharing salsa.",
+      "We'd bicker about the thermostat and end up under the same blanket anyway.",
+      'Two people, one armrest, zero chill. Give it a week and we\'re splitting dessert.',
+      "We'd argue for 40 minutes about what to watch, then fall asleep 20 minutes into it. Together.",
+    ],
+  },
 } as const;
 
 export type RqTropeKey = keyof typeof RQ_TROPES;
