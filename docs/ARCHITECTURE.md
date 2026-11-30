@@ -40,6 +40,12 @@ src/app/
   work|about|blog|contact/page.tsx (+ page.module.css)   Server components, except contact ('use client')
   dmp/layout.tsx      Metadata + StyledComponentsRegistry + GlobalDmpStyles
   dmp/page.tsx        4-act flow state machine
+  rq/layout.tsx       /rq (Meet-cute.exe quiz): noindex metadata, next/font (Fraunces, Hanken Grotesk, Space Mono), .root wrapper
+  rq/page.tsx         Client state machine: intro → act → question ×12 → result → send → done; sessionStorage resume
+  rq/rq.module.css    ALL /rq styles. Plain CSS module; --rq-* tokens scoped to .root (dark via html.dark)
+  rq/opengraph-image.tsx  Poster-style share card
+  api/rq/start/route.ts   GET: HMAC-signed start token (time trap)
+  api/rq/route.ts         POST: validate, re-score from data/rq.ts, email via Resend. Stores nothing
 src/components/       Nav, Footer, Reveal, ScrollProgress, ThemeProvider (+ Nav/Footer .module.css)
 src/components/dmp/   ActOneRFC, ActTwoAppStore, ActThreeJira, ActFourPR, ProceedPrompt, TerminalTransition,
                       ConfettiButton, StyledComponentsRegistry
@@ -51,9 +57,14 @@ src/lib/blog.ts       getAllPosts/getPost/formatDate (readMinutes + deepMinutes)
 src/lib/layers.ts     splitLayers: `:::deep Title … :::` blocks for layered posts (pure, used by blog.ts and PostBody)
 public/blog/<slug>/   post images (add known sizes to IMAGE_SIZES in PostBody.tsx)
 src/lib/dmp/          config.ts (navigationMode), tokens.ts
+src/data/rq.ts        /rq questions, acts, tropes, line pools, platforms (client + server)
+src/lib/rq/           scoring.ts (isMatch, countMatches, tropeFor, normalizeContact; shared) · server.ts (server-only: start token, rate limit, escapeHtml)
+src/components/rq/    QuizHeader (ChemistryMeter, ProgressBar), IntroCard, ActCard, QuestionCard, RevealCard, ResultCard, SendForm, DoneCard
 src/styles/dmp/       GlobalDmpStyles.ts
 public/               resume.pdf, cv.pdf (hybrid, the default), resumes/ (AI and backend versions; see RESUME_TRACKS), default create-next-app svgs (unused)
 .env.local            NEXT_PUBLIC_PHONE_NUMBER, NEXT_PUBLIC_INSTAGRAM_URL (gitignored; used by DMP Act 2 / ConfettiButton)
+                      RESEND_API_KEY, RQ_TO_EMAIL, RQ_FROM_EMAIL, RQ_TOKEN_SECRET (server-only, /api/rq; also set in the Netlify site env)
+docs/rq/              /rq handoff pack (gitignored, local only)
 ```
 Imports use **relative paths** throughout, although `@/*` → `src/*` alias is configured.
 Indentation is inconsistent: main-site pages use 4 spaces, home/layout/dmp use 2. Match the file you edit.
@@ -61,8 +72,8 @@ Indentation is inconsistent: main-site pages use 4 spaces, home/layout/dmp use 2
 ## Cross-cutting components
 - **ThemeProvider** (`useTheme() → {theme, toggle}`): toggles `html.dark`, persists `localStorage.theme`, falls back to
   `prefers-color-scheme`. Defaults to `light` until mounted (possible flash; `suppressHydrationWarning` on html/body).
-- **Nav**: `NAV_LINKS` array (work/about/blog/contact). On `/dmp` it renders only logo + theme toggle (checks `pathname === '/dmp'` after mount).
-- **Footer**: hard-coded links; returns `null` on `/dmp`. Email/GitHub/LinkedIn are duplicated across Footer, contact page, content.md.
+- **Nav**: `NAV_LINKS` array (work/about/blog/contact). On `/dmp` and `/rq` it renders only logo + theme toggle (pathname check).
+- **Footer**: hard-coded links; returns `null` on `/dmp` and `/rq`. Email/GitHub/LinkedIn are duplicated across Footer, contact page, content.md.
 - **Reveal** `<Reveal delay={ms}>`: IntersectionObserver fade-up wrapper; adds `.visible` once. Use for every block on main pages.
 - **ScrollProgress**: 2px accent bar driven by `#scroll-progress`.
 - Both Nav and Footer are rendered from root layout, so any route-specific hiding must be done by pathname checks there.
@@ -103,6 +114,9 @@ and the CV `.tex`.
 | `/blog/[slug]` | server (SSG) | Markdown post: `lib/blog.ts` (gray-matter frontmatter, TOC, read time) → `components/blog/PostBody` (react-markdown + remark-gfm + rehype-slug), sticky `TableOfContents`, cover image, OG/Twitter metadata |
 | `/contact` | client | Form `onSubmit` just `alert('Form submission coming soon!')` — not wired to anything |
 | `/dmp` | client | Not linked from nav/footer (hidden). Alt domain `mahi.run/dmp` in its OG metadata |
+| `/rq` | client | Meet-cute.exe quiz. Hidden like `/dmp`: Nav shows logo + toggle, Footer hidden, `noindex`, disallowed in robots, not in sitemap |
+| `/api/rq/start` | GET (dynamic) | Signed start timestamp |
+| `/api/rq` | POST (dynamic) | 8 KB cap, strict schema, honeypot + 30s time trap (silent 200), 5/hour per salted IP hash (in-memory, per instance), re-scores server-side, emails via Resend; logs only `{ok, matches, hasContact}` |
 
 ## /dmp deep dive
 `app/dmp/page.tsx` renders 4 "acts" in sequence. `lib/dmp/config.ts: navigationMode`:

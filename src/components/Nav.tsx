@@ -32,7 +32,8 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const isDmp = pathname === '/dmp';
+  // Hidden pages (/dmp, /rq) get only the logo and theme toggle.
+  const isDmp = pathname === '/dmp' || pathname === '/rq';
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (

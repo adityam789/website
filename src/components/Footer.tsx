@@ -20,7 +20,7 @@ function LocalTime() {
 
 export default function Footer() {
   const pathname = usePathname();
-  if (pathname === '/dmp') return null;
+  if (pathname === '/dmp' || pathname === '/rq') return null;
 
   return (
     <footer className={styles.footer}>
