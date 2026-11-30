@@ -3,6 +3,8 @@ title: "An LLM Bolted to a 6B Painter: Taking Apart Ming-Image-0.2-Design One Qu
 excerpt: "An open design model topped the open-weight image leaderboard, so before playing with it I asked an AI to walk me through its insides, down to the tensor shapes. This post follows those questions: what the parts are, what crosses each arrow, what a latent and a velocity really are, and how the model was put together."
 date: "2026-11-29"
 tag: "Tech"
+cover: "/blog/an-llm-bolted-to-a-6b-painter/cover.png"
+coverAlt: "A tall stack of dark glass layers on the left is bolted by a teal connector plate with four amber bolts to a canvas of small squares on the right, which resolve from scattered noise into a clean teal gradient."
 ---
 
 Ant Group's inclusionAI open-sourced [Ming-Image-0.2-Design](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design) on November 25, 2026: a "6B" text-to-image model for UI drafts, posters and e-commerce images, MIT licensed, with transparent-background output. Two days later it was the top open-weight model on Artificial Analysis's text-to-image board.
@@ -15,10 +17,10 @@ This post follows those questions in the order I asked them. My mental model for
 
 It's not one model. It's a pipeline of four, and the "6B" names only one of them.
 
-- **A language model reads your prompt.** Ling-mini-2.0, Ant's own mixture-of-experts LLM: 16B parameters in total, but each token is routed to 8 of 256 experts plus a shared one, so only about 1.4B do work per token.
-- **A connector translates.** A whole Qwen2.5-1.5B, run as a bidirectional encoder, plus a second, direct path out of the LLM.
-- **A diffusion transformer paints.** A 6.15B single-stream DiT, fine-tuned from Alibaba's [Z-Image](https://arxiv.org/abs/2511.22699). This is the "6B".
-- **A VAE decodes.** A 4-channel decoder borrowed from [Qwen-Image-Layered](https://arxiv.org/abs/2512.15603), which is where transparency comes from.
+- A language model reads your prompt. Ling-mini-2.0, Ant's own mixture-of-experts LLM: 16B parameters in total, but each token is routed to 8 of 256 experts plus a shared one, so only about 1.4B do work per token.
+- A connector translates. A whole Qwen2.5-1.5B, run as a bidirectional encoder, plus a second, direct path out of the LLM.
+- A diffusion transformer paints. A 6.15B single-stream DiT, fine-tuned from Alibaba's [Z-Image](https://arxiv.org/abs/2511.22699). This is the "6B".
+- A VAE decodes. A 4-channel decoder borrowed from [Qwen-Image-Layered](https://arxiv.org/abs/2512.15603), which is where transparency comes from.
 
 So it's an LLM-conditioned latent diffusion model, the same family as Qwen-Image or Z-Image. It is not a "unified" model like BAGEL or Janus-Pro, where one transformer both reads and draws. Here, understanding and drawing stay separate stages.
 
@@ -56,8 +58,8 @@ Both come out of the same LLM run. They're read from different places.
 
 The LLM's input is your prompt, `[L, 2048]`, plus 256 extra learned vectors appended at the end, `[256, 2048]`. Those 256 rows don't stand for any word. They're trainable slots.
 
-- **Query states** are the last layer's output at those 256 slot positions: `[256, 2048]`. Through attention, each slot has pulled in information from the whole prompt. The result is a fixed-size summary, always 256 rows whether your prompt is 10 tokens or 8,000. This idea comes from [MetaQueries](https://arxiv.org/abs/2504.06256) (Meta and NYU, 2025).
-- **Layer states** are the prompt's own rows, read at three depths: layers 5, 12 and 20. Early layers stay close to the literal tokens; later ones get more abstract. They're stacked side by side into `[L, 6144]`.
+- Query states are the last layer's output at those 256 slot positions: `[256, 2048]`. Through attention, each slot has pulled in information from the whole prompt. The result is a fixed-size summary, always 256 rows whether your prompt is 10 tokens or 8,000. This idea comes from [MetaQueries](https://arxiv.org/abs/2504.06256) (Meta and NYU, 2025).
+- Layer states are the prompt's own rows, read at three depths: layers 5, 12 and 20. Early layers stay close to the literal tokens; later ones get more abstract. They're stacked side by side into `[L, 6144]`.
 
 > Query states say what to draw. Layer states say exactly what was written.
 
@@ -67,9 +69,9 @@ That second path is why the model can render "Flow" on a landing page instead of
 
 Ming didn't choose either. It inherited both.
 
-**2048 is Ling-mini-2.0's hidden width.** In a mixture-of-experts model, most parameters live in the experts, not the width, so the width can stay modest while the total reaches 16B. Powers of two also map cleanly onto GPU matrix hardware.
+2048 is Ling-mini-2.0's hidden width. In a mixture-of-experts model, most parameters live in the experts, not the width, so the width can stay modest while the total reaches 16B. Powers of two also map cleanly onto GPU matrix hardware.
 
-**3840 is Z-Image's DiT width**, and it's really 30 attention heads × 128 dimensions per head. 128 is the head size that fast attention kernels like [FlashAttention](https://arxiv.org/abs/2205.14135) are tuned for. Even the 3-axis RoPE split in the config, `[32, 48, 48]`, adds up to 128: each head's 128 dimensions are divided between the sequence axis, image height and image width.
+3840 is Z-Image's DiT width, and it's really 30 attention heads × 128 dimensions per head. 128 is the head size that fast attention kernels like [FlashAttention](https://arxiv.org/abs/2205.14135) are tuned for. Even the 3-axis RoPE split in the config, `[32, 48, 48]`, adds up to 128: each head's 128 dimensions are divided between the sequence axis, image height and image width.
 
 The head and block counts then fall out of a parameter budget. One transformer block holds about 12·d² weights, so 12 × 3840² ≈ 177M. Thirty blocks is about 5.3B, plus timestep layers and embedders, giving 6.15B. That's why the connector has to exist at all: the two models speak different widths, and those projection matrices translate.
 
@@ -79,9 +81,9 @@ A latent is a compressed version of the image, produced by the VAE. The VAE is t
 
 The numbers:
 
-- **128 = 1024 / 8.** The VAE downsamples 8× per side, three stride-2 stages.
-- **16 is the channel count**, a design choice in the Qwen-Image VAE family. Older Stable Diffusion VAEs used 4. More channels keep more fine detail, which matters for sharp lettering, at the cost of a harder distribution to model.
-- **The compression:** an 8×8 block of RGBA pixels is 256 numbers; its latent position is 16 numbers. 16× smaller overall: 4.2M numbers become 262,144.
+- 128 = 1024 / 8. The VAE downsamples 8× per side, three stride-2 stages.
+- 16 is the channel count, a design choice in the Qwen-Image VAE family. Older Stable Diffusion VAEs used 4. More channels keep more fine detail, which matters for sharp lettering, at the cost of a harder distribution to model.
+- The compression: an 8×8 block of RGBA pixels is 256 numbers; its latent position is 16 numbers. 16× smaller overall: 4.2M numbers become 262,144.
 
 Diffusing in this space instead of pixels is the whole trick behind [latent diffusion](https://arxiv.org/abs/2112.10752). For text-to-image, only the decoder runs. The encoder matters in training, where real images become the latents the model learns from.
 
@@ -123,8 +125,8 @@ My "gradient" instinct isn't crazy, though. In diffusion theory, this velocity i
 
 Two settings do most of the work.
 
-- **Shift 3.16.** The 12 timesteps start evenly spaced, then get pushed toward the noisy end. More of the small steps land early, where the overall layout is decided, and fewer at the end, where it's polishing detail. You can see it in the animation above: tiny steps first, big ones last.
-- **CFG 1.0 means no classifier-free guidance.** Many diffusion models run the DiT twice per step, with and without the prompt, and push the result away from the version without. Ming runs it once per step. That halves the work, and it's why negative prompts aren't supported.
+- Shift 3.16. The 12 timesteps start evenly spaced, then get pushed toward the noisy end. More of the small steps land early, where the overall layout is decided, and fewer at the end, where it's polishing detail. You can see it in the animation above: tiny steps first, big ones last.
+- CFG 1.0 means no classifier-free guidance. Many diffusion models run the DiT twice per step, with and without the prompt, and push the result away from the version without. Ming runs it once per step. That halves the work, and it's why negative prompts aren't supported.
 
 Why a model fine-tuned from Z-Image's undistilled base can get away with 12 steps and no guidance isn't documented. Guidance distillation would explain it, but that's my guess, not a published fact.
 
@@ -167,11 +169,11 @@ The design fine-tune shows up in numbers. On Artificial Analysis's UI/UX categor
 
 ## What I'd take away as an engineer
 
-- **Read the parameter count twice.** "6B" was a quarter of the weights on disk and over 99% of the compute. Load cost and run cost live in different components, and you plan memory and latency around different numbers.
-- **Composition beats training from scratch.** A frozen LLM, a borrowed painter, a borrowed decoder, and a small trained adapter in the middle. Most of the new work is glue plus a targeted fine-tune.
-- **Keep a lossy path and an exact path.** The 256-query summary and the multi-layer direct path are the same pattern as a summary cache plus the source of truth. You want both when exact strings matter.
-- **Hoist what doesn't change out of the loop.** The context refiner is loop-invariant code inside a 12-iteration loop. Same instinct as caching a prepared statement.
-- **Ask about the wording, not just the idea.** The biggest jump in my understanding came from pushing back on one sentence that didn't add up.
+- Read the parameter count twice. "6B" was a quarter of the weights on disk and over 99% of the compute. Load cost and run cost live in different components, and you plan memory and latency around different numbers.
+- Composition beats training from scratch. A frozen LLM, a borrowed painter, a borrowed decoder, and a small trained adapter in the middle. Most of the new work is glue plus a targeted fine-tune.
+- Keep a lossy path and an exact path. The 256-query summary and the multi-layer direct path are the same pattern as a summary cache plus the source of truth. You want both when exact strings matter.
+- Hoist what doesn't change out of the loop. The context refiner is loop-invariant code inside a 12-iteration loop. Same instinct as caching a prepared statement.
+- Ask about the wording, not just the idea. The biggest jump in my understanding came from pushing back on one sentence that didn't add up.
 
 Next, I'm actually playing with it: ComfyUI on a consumer GPU, Figma-style prompts, and a hard look at how often it renders exactly the copy you asked for.
 
