@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { RQ_LOADING, RQ_MATCH_LINES, RQ_QUESTIONS, RQ_TWIST_LINES } from '../../data/rq';
-import { isMatch } from '../../lib/rq/scoring';
-import QuizHeader, { type RqRecord } from '../../components/rq/QuizHeader';
+import { RQ_LOADING, RQ_MATCH_LINES, RQ_ORIGINAL_LINES, RQ_QUESTIONS, RQ_TWIST_LINES } from '../../data/rq';
+import { scoreAnswer, type RqAnswer, type RqAnswerInput } from '../../lib/rq/scoring';
+import QuizHeader from '../../components/rq/QuizHeader';
 import IntroCard from '../../components/rq/IntroCard';
 import ActCard from '../../components/rq/ActCard';
 import QuestionCard from '../../components/rq/QuestionCard';
@@ -20,10 +20,10 @@ type Screen =
   | { name: 'send' }
   | { name: 'done'; kind: DoneKind };
 
-type Saved = { i: number; answers: RqRecord[]; startedAt: string | null; token: string | null };
+type Saved = { i: number; answers: RqAnswer[]; startedAt: string | null; token: string | null };
 
 const TOTAL = RQ_QUESTIONS.length;
-const STORE_KEY = 'rq-progress-v1';
+const STORE_KEY = 'rq-progress-v2'; // v2: answers carry kind + optional write-in text
 const pickOne = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
 
 function writeSaved(s: Saved) {
@@ -61,7 +61,7 @@ async function fetchStartToken(): Promise<string | null> {
 export default function RqPage() {
   const [screen, setScreen] = useState<Screen>({ name: 'intro' });
   const [i, setI] = useState(0);
-  const [answers, setAnswers] = useState<RqRecord[]>([]);
+  const [answers, setAnswers] = useState<RqAnswer[]>([]);
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [line, setLine] = useState('');
   const [seed, setSeed] = useState(0);
@@ -100,12 +100,16 @@ export default function RqPage() {
     setScreen({ name: 'question' });
   };
 
-  const answer = useCallback((k: number) => {
+  const answer = useCallback((input: { choice: number } | { text: string }) => {
     if (answers.length > i) return; // already answered: options are locked
     const q = RQ_QUESTIONS[i];
-    const match = isMatch(q, k);
-    const nextAnswers = [...answers, { qid: q.id, choice: k, match }];
-    setLine(match ? pickOne(RQ_MATCH_LINES) : (q.twistLine ?? pickOne(RQ_TWIST_LINES)));
+    const a = scoreAnswer(q, input);
+    const nextAnswers = [...answers, a];
+    setLine(
+      a.kind === 'match' ? pickOne(RQ_MATCH_LINES)
+        : a.kind === 'original' ? pickOne(RQ_ORIGINAL_LINES)
+          : (q.twistLine ?? pickOne(RQ_TWIST_LINES)),
+    );
     setAnswers(nextAnswers);
     writeSaved({ i, answers: nextAnswers, startedAt, token: token.current });
   }, [answers, i, startedAt]);
@@ -126,7 +130,6 @@ export default function RqPage() {
 
   const getStartToken = async () => token.current ?? (token.current = await fetchStartToken());
 
-  const matches = answers.filter(a => a.match).length;
   const showHeader = screen.name === 'act' || screen.name === 'question' || screen.name === 'result';
   const q = RQ_QUESTIONS[Math.min(i, TOTAL - 1)];
   const current = answers[i];
@@ -145,7 +148,7 @@ export default function RqPage() {
         {screen.name === 'question' && (
           <QuestionCard
             q={q}
-            choice={current ? current.choice : null}
+            answer={current ?? null}
             line={line}
             last={i === TOTAL - 1}
             onAnswer={answer}
@@ -153,11 +156,11 @@ export default function RqPage() {
           />
         )}
         {screen.name === 'result' && (
-          <ResultCard matches={matches} total={TOTAL} onSend={() => setScreen({ name: 'send' })} onReplay={start} />
+          <ResultCard answers={answers} onSend={() => setScreen({ name: 'send' })} onReplay={start} />
         )}
         {screen.name === 'send' && (
           <SendForm
-            answers={answers.map(a => ({ qid: a.qid, choice: a.choice }))}
+            answers={answers.map((a): RqAnswerInput => (a.kind === 'original' ? { qid: a.qid, text: a.text ?? '' } : { qid: a.qid, choice: a.choice ?? 0 }))}
             startedAt={startedAt}
             getStartToken={getStartToken}
             onDone={kind => setScreen({ name: 'done', kind })}

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { RQ_PLATFORMS, type RqPlatform } from '../../data/rq';
-import { isPhonePlatform, normalizeContact, type RqAnswer } from '../../lib/rq/scoring';
+import { isPhonePlatform, normalizeContact, type RqAnswerInput } from '../../lib/rq/scoring';
 import type { DoneKind } from './DoneCard';
 import styles from '../../app/rq/rq.module.css';
 
 type Errors = Partial<Record<'nick' | 'plat' | 'contact' | 'note' | 'net', string>>;
 
 type Props = {
-  answers: RqAnswer[];
+  answers: RqAnswerInput[];
   startedAt: string | null;
   getStartToken: () => Promise<string | null>;
   onDone: (kind: DoneKind) => void;
@@ -114,7 +114,7 @@ export default function SendForm({ answers, startedAt, getStartToken, onDone }: 
     <>
       <h2 ref={heading} className={`${styles.display} ${styles.displaySm}`} tabIndex={-1}>Slide into the <em>credits</em></h2>
       <p className={styles.soft} style={{ marginTop: 10 }}>
-        Send me your answers and I&apos;ll know what to text you about. Everything but your name is optional.
+        Send me your answers and our first-date plan, and I&apos;ll know what to text you about. Everything but your name is optional.
       </p>
       <form noValidate onSubmit={e => { e.preventDefault(); submit(true); }}>
         <label htmlFor="rq-nick" className={styles.label}>What should I call you?</label>
@@ -175,7 +175,7 @@ export default function SendForm({ answers, startedAt, getStartToken, onDone }: 
         <details className={styles.details}>
           <summary>What happens to this?</summary>
           <ul>
-            <li>Sent: your nickname, your quiz answers, and (only if you add them) a handle or number and your note.</li>
+            <li>Sent: your nickname, your quiz answers (including anything you wrote yourself), the date plan, and (only if you add them) a handle or number and your note.</li>
             <li>Why: so Aditya can read your answers and, if you want, reach out.</li>
             <li>Not used for ads, never sold, never shared. No trackers on this page.</li>
             <li>Goes straight to Aditya&apos;s inbox and nowhere else. Want it gone? Message &quot;delete my rq&quot; and it&apos;s deleted.</li>

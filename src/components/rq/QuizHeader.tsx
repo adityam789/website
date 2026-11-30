@@ -1,21 +1,18 @@
+import type { RqAnswer } from '../../lib/rq/scoring';
 import styles from '../../app/rq/rq.module.css';
 
-export type RqRecord = { qid: string; choice: number; match: boolean };
-
-/** One slot per scene: ♥ for a match, ↺ for a plot twist (still counted), ♡ for not yet played. */
-export function ChemistryMeter({ answers, total }: { answers: RqRecord[]; total: number }) {
-  const matches = answers.filter(a => a.match).length;
+/** One heart fills on every answered scene (match, twist or original): there's no way to lose chemistry. */
+export function ChemistryMeter({ answered, total }: { answered: number; total: number }) {
   return (
-    <span className={styles.meter} role="img" aria-label={`Chemistry: ${matches} of ${total}`}>
+    <span className={styles.meter} role="img" aria-label={`Chemistry: ${answered} of ${total} scenes`}>
       <span className={styles.hearts} aria-hidden="true">
-        {Array.from({ length: total }, (_, k) => {
-          const a = answers[k];
-          if (!a) return <span key={k} className={styles.heart}>♡</span>;
-          if (a.match) return <span key={k} className={`${styles.heart} ${styles.heartOn}`}>♥</span>;
-          return <span key={k} className={`${styles.heart} ${styles.twistTick}`}>↺</span>;
-        })}
+        {Array.from({ length: total }, (_, k) => (
+          k < answered
+            ? <span key={k} className={`${styles.heart} ${styles.heartOn}`}>♥</span>
+            : <span key={k} className={styles.heart}>♡</span>
+        ))}
       </span>
-      <span className={styles.mono} aria-hidden="true">{matches}/{total}</span>
+      <span className={styles.mono} aria-hidden="true">{answered}/{total}</span>
     </span>
   );
 }
@@ -33,12 +30,12 @@ export function ProgressBar({ answered, current, total }: { answered: number; cu
   );
 }
 
-export default function QuizHeader({ answers, current, total }: { answers: RqRecord[]; current: number; total: number }) {
+export default function QuizHeader({ answers, current, total }: { answers: RqAnswer[]; current: number; total: number }) {
   return (
     <>
       <div className={styles.header}>
         <span className={styles.mono}>meet-cute.exe</span>
-        <ChemistryMeter answers={answers} total={total} />
+        <ChemistryMeter answered={answers.length} total={total} />
       </div>
       <ProgressBar answered={answers.length} current={current} total={total} />
     </>

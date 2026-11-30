@@ -1,7 +1,8 @@
 import { Resend } from 'resend';
-import { RQ_QUESTIONS, RQ_PLATFORMS } from '../../../data/rq';
+import { RQ_QUESTIONS, RQ_PLATFORMS, RQ_WRITE_IN_MAX } from '../../../data/rq';
 import {
-  countMatches, isMatch, isPlatform, joinPicks, normalizeContact, questionById, tropeFor, type RqAnswer,
+  answerText, canWriteIn, datePlan, isPlatform, joinPicks, normalizeContact, questionById, scoreAnswer, tally, tropeFor,
+  type RqAnswer, type RqTally,
 } from '../../../lib/rq/scoring';
 import { allowSubmission, escapeHtml, ipKey, startTokenAge } from '../../../lib/rq/server';
 
@@ -52,12 +53,22 @@ function parse(body: unknown): Submission | null {
   const seen = new Set<string>();
   const clean: RqAnswer[] = [];
   for (const a of answers) {
-    if (!isObj(a) || Object.keys(a).some(k => k !== 'qid' && k !== 'choice')) return null;
+    if (!isObj(a) || Object.keys(a).some(k => k !== 'qid' && k !== 'choice' && k !== 'text')) return null;
     const q = typeof a.qid === 'string' ? questionById(a.qid) : undefined;
     if (!q || seen.has(q.id)) return null;
-    if (typeof a.choice !== 'number' || !Number.isInteger(a.choice) || a.choice < 0 || a.choice >= q.options.length) return null;
+    const hasChoice = a.choice !== undefined;
+    const hasText = a.text !== undefined;
+    if (hasChoice === hasText) return null; // exactly one of choice / text
+    if (hasChoice) {
+      if (typeof a.choice !== 'number' || !Number.isInteger(a.choice) || a.choice < 0 || a.choice >= q.options.length) return null;
+      clean.push(scoreAnswer(q, { choice: a.choice }));
+    } else {
+      if (!canWriteIn(q) || typeof a.text !== 'string') return null;
+      const text = a.text.trim();
+      if (text.length < 1 || text.length > RQ_WRITE_IN_MAX) return null;
+      clean.push(scoreAnswer(q, { text }));
+    }
     seen.add(q.id);
-    clean.push({ qid: q.id, choice: a.choice });
   }
 
   return {
@@ -77,25 +88,34 @@ function clientIp(req: Request) {
 
 const platformLabel = (p: string) => RQ_PLATFORMS.find(x => x.value === p)?.label ?? p;
 
-function buildEmail(s: Submission, matches: number, tropeTitle: string) {
-  const byId = new Map(s.answers.map(a => [a.qid, a.choice]));
+const MARK = { match: '✓', twist: '↺', original: '✎' } as const;
+
+function buildEmail(s: Submission, c: RqTally, tropeTitle: string) {
+  const byId = new Map(s.answers.map(a => [a.qid, a]));
   const rows = RQ_QUESTIONS.map(q => {
-    const choice = byId.get(q.id)!;
-    const match = isMatch(q, choice);
-    return { scene: q.scene, prompt: q.prompt, theirs: q.options[choice], mine: joinPicks(q), match };
+    const a = byId.get(q.id)!;
+    const theirs = a.kind === 'original' ? `✎ “${answerText(a)}”` : answerText(a);
+    return { scene: q.scene, prompt: q.prompt, theirs, mine: joinPicks(q), mark: MARK[a.kind] };
   });
+  const plan = datePlan(s.answers);
   const contactText = s.contact ? `${platformLabel(s.contact.platform)}: ${s.contact.value}` : 'no contact, stayed mysterious';
+  const tallyText = `${c.match} match · ${c.twist} twist · ${c.original} original`;
   const e = escapeHtml;
 
-  const subject = `🎬 Meet-cute.exe: ${s.nickname.replace(/[\r\n]+/g, ' ')} · ${matches}/12 · ${tropeTitle}`;
+  const subject = `🎬 Meet-cute.exe: ${s.nickname.replace(/[\r\n]+/g, ' ')} · ${tropeTitle}`;
 
   const text = [
     `Nickname: ${s.nickname}`,
     `Contact: ${contactText}`,
     `Note: ${s.note || '(none)'}`,
-    `Result: ${matches}/12 · ${tropeTitle}`,
+    `Trope: ${tropeTitle}`,
     '',
-    ...rows.map(r => `${String(r.scene).padStart(2, '0')}. ${r.prompt}\n    them: ${r.theirs}\n    you:  ${r.mine}  ${r.match ? '✓' : '↺'}`),
+    'Our first date, written by their answers:',
+    ...plan.map(r => `  ${r.label}: ${r.text} (${r.note})`),
+    '',
+    tallyText,
+    '',
+    ...rows.map(r => `${String(r.scene).padStart(2, '0')}. ${r.prompt}\n    them: ${r.theirs}\n    you:  ${r.mine}  ${r.mark}`),
     '',
     `Started: ${s.startedAt ?? 'unknown'}`,
     `Submitted: ${s.submittedAt ?? 'unknown'}`,
@@ -107,10 +127,15 @@ function buildEmail(s: Submission, matches: number, tropeTitle: string) {
 <p style="margin:0 0 4px"><b>Nickname:</b> ${e(s.nickname)}</p>
 <p style="margin:0 0 4px"><b>Contact:</b> ${e(contactText)}</p>
 <p style="margin:0 0 4px"><b>Note:</b> ${s.note ? e(s.note).replace(/\n/g, '<br>') : '<i>(none)</i>'}</p>
-<p style="margin:0 0 16px"><b>Result:</b> ${matches}/12 · ${e(tropeTitle)}</p>
+<p style="margin:0 0 16px"><b>Trope:</b> ${e(tropeTitle)}</p>
+<div style="border:1.5px dashed #231A16;border-radius:12px;padding:12px 14px;margin:0 0 16px">
+<p style="margin:0 0 8px;font-family:monospace;font-size:13px;color:#C81E35">our first date, written by their answers</p>
+${plan.map(r => `<p style="margin:0 0 4px"><span style="font-family:monospace;font-size:13px;color:#5A4A42">${e(r.label)}</span> &nbsp;<b>${e(r.text)}</b> <span style="font-family:monospace;font-size:12px;color:#5A4A42">${e(r.note)}</span></p>`).join('\n')}
+</div>
+<p style="margin:0 0 12px;font-family:monospace;font-size:13px">${e(tallyText)}</p>
 <table style="border-collapse:collapse;width:100%;font-size:14px">
 <thead><tr><th align="left" style="${td}">Question</th><th align="left" style="${td}">Their answer</th><th align="left" style="${td}">Your pick(s)</th><th style="${td}"></th></tr></thead>
-<tbody>${rows.map(r => `<tr><td style="${td}">${r.scene}. ${e(r.prompt)}</td><td style="${td}">${e(r.theirs)}</td><td style="${td}">${e(r.mine)}</td><td style="${td}">${r.match ? '✓' : '↺'}</td></tr>`).join('')}</tbody>
+<tbody>${rows.map(r => `<tr><td style="${td}">${r.scene}. ${e(r.prompt)}</td><td style="${td}">${e(r.theirs)}</td><td style="${td}">${e(r.mine)}</td><td style="${td}">${r.mark}</td></tr>`).join('')}</tbody>
 </table>
 <p style="margin:16px 0 0;font-size:13px;color:#5A4A42">Started ${e(s.startedAt ?? 'unknown')} · submitted ${e(s.submittedAt ?? 'unknown')}</p>
 </div>`;
@@ -118,7 +143,7 @@ function buildEmail(s: Submission, matches: number, tropeTitle: string) {
   return { subject, text, html };
 }
 
-/** Receives a finished quiz, re-scores it from src/data/rq.ts, and emails it to Aditya. Nothing is stored. */
+/** Receives a finished quiz, re-scores it (kinds, tally, trope, date plan) from src/data/rq.ts, and emails it to Aditya. Nothing is stored. */
 export async function POST(req: Request) {
   const raw = await req.text();
   if (new TextEncoder().encode(raw).length > MAX_BYTES) return invalid();
@@ -144,8 +169,8 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: 'rate_limited' }, { status: 429 });
   }
 
-  const matches = countMatches(sub.answers);
-  const trope = tropeFor(matches);
+  const c = tally(sub.answers);
+  const trope = tropeFor(c);
 
   const { RESEND_API_KEY, RQ_TO_EMAIL, RQ_FROM_EMAIL } = process.env;
   if (!RESEND_API_KEY || !RQ_TO_EMAIL || !RQ_FROM_EMAIL) {
@@ -153,7 +178,7 @@ export async function POST(req: Request) {
     return Response.json({ ok: false }, { status: 500 });
   }
 
-  const { subject, text, html } = buildEmail(sub, matches, trope.title);
+  const { subject, text, html } = buildEmail(sub, c, trope.title);
   try {
     const { error } = await new Resend(RESEND_API_KEY).emails.send({ from: RQ_FROM_EMAIL, to: RQ_TO_EMAIL, subject, text, html });
     if (error) throw new Error(error.name);
@@ -162,6 +187,6 @@ export async function POST(req: Request) {
     return Response.json({ ok: false }, { status: 500 });
   }
 
-  console.log('[rq]', JSON.stringify({ ok: true, matches, hasContact: sub.contact !== null }));
+  console.log('[rq]', JSON.stringify({ ok: true, matches: c.match, hasContact: sub.contact !== null }));
   return ok();
 }
