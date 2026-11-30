@@ -9,7 +9,7 @@ const HEART_CLASS: Record<RqAnswer['kind'], string> = {
 
 /**
  * One heart fills on every answered scene, so there's no way to lose chemistry. Its color says how:
- * cherry = same brain cell, ink = plot twist, butter = original. The label spells the mix out,
+ * cherry = same brain cell, blush = plot twist (same as its badge), butter = original. The label spells the mix out,
  * so color is never the only signal.
  */
 export function ChemistryMeter({ answers, total }: { answers: RqAnswer[]; total: number }) {

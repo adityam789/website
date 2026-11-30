@@ -11,6 +11,7 @@ import FanoutRace from './diagrams/FanoutRace';
 import OwnerRegion from './diagrams/OwnerRegion';
 import AvailabilityGap from './diagrams/AvailabilityGap';
 import DecisionHead from './diagrams/DecisionHead';
+import SingleStream from './diagrams/SingleStream';
 import JudgeCost from './charts/JudgeCost';
 import MissionTime from './charts/MissionTime';
 import DecisionFit from './charts/DecisionFit';
@@ -30,6 +31,8 @@ import PartitionPruning from './animations/PartitionPruning';
 import Hotspot from './animations/Hotspot';
 import RingVsRanges from './animations/RingVsRanges';
 import ColocatedJoin from './animations/ColocatedJoin';
+import MingPipeline from './animations/MingPipeline';
+import FlowPath from './animations/FlowPath';
 import { splitLayers } from '@/lib/layers';
 import styles from './PostBody.module.css';
 
@@ -136,6 +139,7 @@ const components: Components = {
     if (className === 'language-diagram-owner-region') return <OwnerRegion />;
     if (className === 'language-diagram-availability-gap') return <AvailabilityGap />;
     if (className === 'language-diagram-decision-head') return <DecisionHead />;
+    if (className === 'language-diagram-single-stream') return <SingleStream />;
     if (className === 'language-chart-judge-cost') return <JudgeCost />;
     if (className === 'language-chart-mission-time') return <MissionTime />;
     if (className === 'language-chart-decision-fit') return <DecisionFit />;
@@ -156,6 +160,8 @@ const components: Components = {
     if (className === 'language-motion-hotspot') return <Hotspot />;
     if (className === 'language-motion-ring-vs-ranges') return <RingVsRanges />;
     if (className === 'language-motion-colocated-join') return <ColocatedJoin />;
+    if (className === 'language-motion-ming-pipeline') return <MingPipeline />;
+    if (className === 'language-motion-flow-path') return <FlowPath />;
     if (className) {
       return (
         <pre className={styles.codeBlock}>
