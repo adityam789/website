@@ -32,7 +32,10 @@ export default function SingleStream() {
         <Box x={20} y={240} w={340} h={56} kind="ink" title="Joint attention" />
         <text x={190} y={326} textAnchor="middle" className={styles.label}>two parameter sets per block</text>
 
-        <path d="M580 106 V138" className={styles.edge} markerEnd="url(#ss-a)" />
+        {/* Text and image rows are concatenated into one sequence, so both feed the same block. */}
+        {['M465 106 V138', 'M637 106 V138'].map(d => (
+          <path key={d} d={d} className={styles.edge} markerEnd="url(#ss-a)" />
+        ))}
         <Box x={410} y={50} w={110} h={56} kind="plain" title="Text" />
         <Box x={524} y={50} w={226} h={56} kind="plain" title="Image tokens" />
         <Box x={410} y={140} w={340} h={156} kind="ink" title="One shared block"
