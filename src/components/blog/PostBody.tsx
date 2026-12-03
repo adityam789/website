@@ -32,6 +32,8 @@ import Hotspot from './animations/Hotspot';
 import RingVsRanges from './animations/RingVsRanges';
 import ColocatedJoin from './animations/ColocatedJoin';
 import MingPipeline from './animations/MingPipeline';
+import NetworkVsTree from './animations/NetworkVsTree';
+import TreeVsForest from './animations/TreeVsForest';
 import FlowPath from './animations/FlowPath';
 import { splitLayers } from '@/lib/layers';
 import styles from './PostBody.module.css';
@@ -162,6 +164,8 @@ const components: Components = {
     if (className === 'language-motion-colocated-join') return <ColocatedJoin />;
     if (className === 'language-motion-ming-pipeline') return <MingPipeline />;
     if (className === 'language-motion-flow-path') return <FlowPath />;
+    if (className === 'language-motion-network-vs-tree') return <NetworkVsTree />;
+    if (className === 'language-motion-tree-vs-forest') return <TreeVsForest />;
     if (className) {
       return (
         <pre className={styles.codeBlock}>
