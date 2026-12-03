@@ -1,6 +1,6 @@
 # Post idea: Every serious agent harness makes the same four moves
 
-Status: outline plus two research passes (latest 2026-11-04). Not published. Follow-up to "Looks Good to the Model", which promised a practical post on workflows, sub-agents, graphs and loops.
+Status: PUBLISHED as src/content/blog/every-serious-agent-harness-makes-the-same-four-moves.md (outline plus two research passes, latest 2026-11-04). Follow-up to "Looks Good to the Model", which promised a practical post on workflows, sub-agents, graphs and loops.
 
 Source tags: [P] primary, read. [P2] primary, re-read in pass 2. [S] secondary only. [!] conflict or caveat.
 
