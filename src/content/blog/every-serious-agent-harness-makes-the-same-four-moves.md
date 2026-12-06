@@ -2,7 +2,7 @@
 title: "Every serious agent harness makes the same four moves"
 excerpt: "Google, Factory, Cursor, Stripe, Spotify and Ramp built very different harnesses. They made the same four decisions: isolate context, separate the writer from the judge, wrap the model in code, and spend model money by role."
 date: "2026-11-04"
-tag: "Tech"
+tags: ["AI/ML", "SWE"]
 cover: "/blog/every-harness-makes-the-same-four-moves/cover.png"
 coverAlt: "A glowing amber cube in the center of four translucent teal walls, each marked with an icon: a document, a balance scale, a gear and a database."
 ---

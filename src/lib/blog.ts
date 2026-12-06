@@ -3,15 +3,31 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import GithubSlugger from 'github-slugger';
 import { countWords, splitLayers, WPM } from './layers';
+import { TOPICS, type Topic } from './topics';
+
+export type { Topic } from './topics';
 
 const BLOG_DIR = path.join(process.cwd(), 'src', 'content', 'blog');
+
+/**
+ * Reads `tags: [SWE, AI/ML]` (preferred) or a legacy single `tag:`. The old catch-all "Tech" maps to SWE;
+ * unknown values are dropped, and a post with none falls back to SWE.
+ */
+function parseTopics(data: Record<string, unknown>): Topic[] {
+  const raw = Array.isArray(data.tags) ? data.tags : data.tag !== undefined ? [data.tag] : [];
+  const out = raw
+    .map(v => (v === 'Tech' ? 'SWE' : v))
+    .filter((v): v is Topic => (TOPICS as readonly unknown[]).includes(v));
+  return out.length ? [...new Set(out)] : ['SWE'];
+}
 
 export interface PostMeta {
   slug: string;
   title: string;
   excerpt: string;
   date: string; // ISO yyyy-mm-dd
-  tag: 'Tech' | 'Life';
+  /** One or more topics; the first is the primary one. */
+  tags: Topic[];
   cover?: string;
   coverAlt?: string;
   draft: boolean;
@@ -70,7 +86,7 @@ function parse(slug: string): Post {
     title: data.title,
     excerpt: data.excerpt ?? '',
     date: typeof data.date === 'string' ? data.date : new Date(data.date).toISOString().slice(0, 10),
-    tag: data.tag ?? 'Tech',
+    tags: parseTopics(data),
     cover: data.cover,
     coverAlt: data.coverAlt,
     draft: Boolean(data.draft),
@@ -91,7 +107,7 @@ export function getAllPosts(): PostMeta[] {
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .map(p => ({
       slug: p.slug, title: p.title, excerpt: p.excerpt, date: p.date,
-      tag: p.tag, cover: p.cover, coverAlt: p.coverAlt, draft: p.draft, readMinutes: p.readMinutes,
+      tags: p.tags, cover: p.cover, coverAlt: p.coverAlt, draft: p.draft, readMinutes: p.readMinutes,
       deepMinutes: p.deepMinutes,
     }));
 }

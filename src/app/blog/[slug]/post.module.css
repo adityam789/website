@@ -25,11 +25,6 @@
   color: var(--text-tertiary);
 }
 
-.tagLife {
-  border-color: rgba(40, 200, 64, 0.3);
-  color: #28a836;
-}
-
 .title {
   font-size: clamp(40px, 6.5vw, 84px);
   line-height: 1.02;

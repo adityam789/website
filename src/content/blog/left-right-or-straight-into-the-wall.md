@@ -2,7 +2,7 @@
 title: "Left, Right, or Straight Into the Wall: Learning Diffusion Planning One Dumb Question at a Time"
 excerpt: "A few reels about diffusion models in self-driving sent me down a rabbit hole, so I asked an AI every question I had, dumb ones included. This post follows those questions: why averaging crashes the car, how anchors fix it, where the noise really goes, and where RL fits."
 date: "2026-11-22"
-tag: "Tech"
+tags: ["AI/ML"]
 cover: "/blog/left-right-or-straight-into-the-wall/cover.png"
 coverAlt: "A glowing amber cube on a dark grid with a fan of glowing teal paths spreading ahead of it; one brighter path bends around a translucent block in the middle of the lane."
 ---

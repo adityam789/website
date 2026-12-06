@@ -2,7 +2,7 @@
 title: "Where Does the Row Live: Indexing, Partitioning and Sharding"
 excerpt: "Indexing, partitioning and sharding sound like three topics. They're one question asked at three sizes: where does this row live, and how do I find it without reading everything? Lessons from moving a case management system onto Spanner, with the deep end optional."
 date: "2026-11-28"
-tag: "Tech"
+tags: ["SWE"]
 cover: "/blog/where-does-the-row-live/cover.png"
 coverAlt: "One amber row traced with a dashed line from a leaf of a B-tree index, through one column of a partitioned table, to a slot on one of three servers, labelled index, partitions and shards."
 ---

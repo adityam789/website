@@ -2,7 +2,7 @@
 title: "An LLM Bolted to a 6B Painter: Taking Apart Ming-Image-0.2-Design One Question at a Time"
 excerpt: "An open design model topped the open-weight image leaderboard, so before playing with it I asked an AI to walk me through its insides, down to the tensor shapes. This post follows those questions: what the parts are, what crosses each arrow, what a latent and a velocity really are, and how the model was put together."
 date: "2026-11-29"
-tag: "Tech"
+tags: ["AI/ML"]
 cover: "/blog/an-llm-bolted-to-a-6b-painter/cover.png"
 coverAlt: "A tall stack of dark glass layers on the left is bolted by a teal connector plate with four amber bolts to a canvas of small squares on the right, which resolve from scattered noise into a clean teal gradient."
 ---

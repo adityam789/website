@@ -11,7 +11,7 @@ Only `website/` is a git repo. Sibling files in the parent dir are the *original
 
 > **Updated 2026-11-14 (redesign).** Where this file disagrees with the list below, the list wins:
 > - Content lives in `src/data/` (`site.ts` identity/links/nav/proof, `work.ts` case studies/experience/teaching/projects, `about.ts` skills/education/awards). Pages only render it. Nothing is duplicated.
-> - All main pages are server components. Client pieces: `Nav`, `Footer`, `ThemeProvider` (useSyncExternalStore over `html.dark`), `CommandPalette` (⌘K, opened via the `cmdk:open` window event), `blog/BlogList` (tag filters), `ContactForm` (mailto compose, no backend), `Reveal`.
+> - All main pages are server components. Client pieces: `Nav`, `Footer`, `ThemeProvider` (useSyncExternalStore over `html.dark`), `CommandPalette` (⌘K, opened via the `cmdk:open` window event), `blog/BlogList` (topic filters: All + `lib/topics.ts`; a post shows under every topic it has), `ContactForm` (mailto compose, no backend), `Reveal`.
 > - `app/layout.tsx` has a `<head>` boot script (sets `html.dark` and `html.js` before paint; reveals are only hidden under `.js`). `app/template.tsx` gives each navigation one 280ms fade. All motion is disabled under `prefers-reduced-motion`.
 > - SEO files: `app/sitemap.ts`, `robots.ts`, `feed.xml/route.ts` (RSS), `icon.tsx`, `opengraph-image.tsx`, JSON-LD Person in layout.
 > - Fonts load only through `next/font` (`--font-serif-next`, `--font-mono-next`, mapped to `--font-display` / `--font-mono` in globals.css).
@@ -49,7 +49,7 @@ src/app/
 src/components/       Nav, Footer, Reveal, ScrollProgress, ThemeProvider (+ Nav/Footer .module.css)
 src/components/dmp/   ActOneRFC, ActTwoAppStore, ActThreeJira, ActFourPR, ProceedPrompt, TerminalTransition,
                       ConfettiButton, StyledComponentsRegistry
-src/content/blog/     *.md posts (frontmatter: title, excerpt, date, tag, cover, coverAlt, draft)
+src/content/blog/     *.md posts (frontmatter: title, excerpt, date, tags (SWE | AI/ML | Finance | Life, one or more), cover, coverAlt, draft)
 src/components/blog/  PostBody (markdown renderer + custom elements), Ladder, TableOfContents,
                       diagrams/ + charts/ (static SVG), motion/ (animation kit: useClock, MotionFigure, math, road),
                       animations/ (animated client figures; see FEATURE_RECIPES §4.5)
@@ -110,7 +110,7 @@ and the CV `.tex`.
 | `/` | client | Hero (typewriter, terminal), About strip, Selected work (3), Life cards (emoji, no photos), Blog list (all "coming soon") |
 | `/work` | server | Projects + Experience (always expanded, no collapse) |
 | `/about` | server | Bio, quick facts, skills, certs, awards |
-| `/blog` | server | Lists published posts (from `src/content/blog/*.md`, linked) then "coming soon" placeholders (`UPCOMING`). Filter pills are **visual only** |
+| `/blog` | server | Lists published posts (from `src/content/blog/*.md`, linked) then "coming soon" placeholders (`UPCOMING`). Topic filters work; multi-topic posts appear under each of their topics |
 | `/blog/[slug]` | server (SSG) | Markdown post: `lib/blog.ts` (gray-matter frontmatter, TOC, read time) → `components/blog/PostBody` (react-markdown + remark-gfm + rehype-slug), sticky `TableOfContents`, cover image, OG/Twitter metadata |
 | `/contact` | client | Form `onSubmit` just `alert('Form submission coming soon!')` — not wired to anything |
 | `/dmp` | client | Not linked from nav/footer (hidden). Alt domain `mahi.run/dmp` in its OG metadata |
@@ -131,7 +131,7 @@ Colors only via `tokens.*` (CSS-var strings). Uses `.dark` class from the shared
 Personal data (phone, Instagram) comes from `NEXT_PUBLIC_*` env, meaning it is **embedded in the client bundle**.
 
 ## Known drift / gaps vs. spec (candidates for future work)
-- Blog: posts are plain `.md` (not MDX); filter pills not functional; home page lists published posts via a hard-coded `PUBLISHED_POSTS` array (home is a client component) — keep in sync.
+- Blog: posts are plain `.md` (not MDX); home page lists published posts via a hard-coded `PUBLISHED_POSTS` array (home is a client component) — keep in sync.
 - Contact form not functional; spec said "one-line form".
 - No SEO extras: no `sitemap`, `robots` file, OG image, per-page OG, favicon is the default Next one (spec: AM monogram).
 - Life section uses emoji instead of photos; `/about` has no portrait.

@@ -2,7 +2,7 @@
 title: "Availability Said 100%. The Service Was Down: What a Restart Loop Taught Me About Monitoring"
 excerpt: "A service I depend on reported perfect availability for a full day while most of my calls to it timed out. Both were true. On restart loops, where you measure, and the signals that would have caught it."
 date: "2026-11-14"
-tag: "Tech"
+tags: ["SWE"]
 cover: "/blog/availability-said-100/cover.png"
 coverAlt: "A glowing teal gauge with a checkmark beside a row of five server cubes; the middle cube is dim and outlined in amber, and a dotted amber line stops short of the row."
 ---

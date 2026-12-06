@@ -2,7 +2,7 @@
 title: "LLMs Will Take the Checkable Work: That Isn't All the Work"
 excerpt: "A Riemann hypothesis headline started an argument with friends about whether AI replaces math and coding jobs. My notes from a podcast with Yann LeCun gave me a sharper answer: language you can check is getting automated fast. Intelligence that has to live in the physical world is a different problem."
 date: "2026-11-27"
-tag: "Tech"
+tags: ["AI/ML"]
 cover: "/blog/llms-take-the-checkable-work/cover.png"
 coverAlt: "A glowing amber checkmark stamped on a stack of teal code and proof tiles on the left; on the right, an open translucent 3D room with a small cube and a dotted path that the checkmark's light does not reach."
 ---

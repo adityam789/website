@@ -2,7 +2,7 @@
 title: "Lying With Truths: You Can Gaslight a Reasoning Model Without a Single False Statement"
 excerpt: "A new paper shows that agents can be steered into a fabricated story using only true, checkable posts, put in the right order. Reasoning models fell for it more often. Why I think this is a bigger problem than prompt injection, and what you can actually do about it."
 date: "2026-11-17"
-tag: "Tech"
+tags: ["AI/ML"]
 cover: "/blog/lying-with-truths/cover.png"
 coverAlt: "Six glowing film frames, each marked with a check, joined by a dotted amber thread that ends in an arrowhead: true pieces stitched into one direction."
 ---
