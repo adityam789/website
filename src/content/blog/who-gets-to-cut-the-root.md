@@ -2,7 +2,7 @@
 title: "Pyramids, iPhones, and Who Gets to Cut the Root"
 excerpt: "A late-night question about power, hierarchy, and how large groups of people actually get things done. Up close, organisations look like networks. Zoom out to who decides, and they're still trees."
 date: "2026-12-02"
-tag: "Life"
+tags: ["Life"]
 cover: "/blog/who-gets-to-cut-the-root/cover.png"
 coverAlt: "A glowing amber pyramid with a bright point at its apex on the left; on the right, a forest of small teal org-chart trees linked by a dotted network carrying amber lights."
 ---

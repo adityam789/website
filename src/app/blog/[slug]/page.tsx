@@ -7,6 +7,7 @@ import TableOfContents from '../../../components/blog/TableOfContents';
 import Reveal from '../../../components/Reveal';
 import { formatDate, getAllPosts, getPost } from '../../../lib/blog';
 import styles from './post.module.css';
+import TopicTags from '../../../components/blog/TopicTags';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -53,7 +54,7 @@ export default async function PostPage({ params }: Props) {
           <header className={styles.header}>
             <Link href="/blog" className={styles.back}>← writing</Link>
             <div className={styles.meta}>
-              <span className={`tag ${post.tag === 'Life' ? styles.tagLife : ''}`}>{post.tag}</span>
+              <TopicTags tags={post.tags} />
               <time dateTime={post.date}>{formatDate(post.date)}</time>
               <span aria-hidden>·</span>
               <span>{post.readMinutes} min read</span>

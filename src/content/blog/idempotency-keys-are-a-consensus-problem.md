@@ -2,7 +2,7 @@
 title: "Idempotency Keys Are a Consensus Problem: Notes From a Global Cache Rabbit Hole"
 excerpt: "I set out to put a cache in front of every POST endpoint. Then the cache had to span regions, and 'global' and 'consistent' turned out to be two different asks. A design dump on Valkey, Bigtable, Spanner and a fan-out service I got a little too attached to."
 date: "2026-11-07"
-tag: "Tech"
+tags: ["SWE"]
 cover: "/blog/idempotency-keys-are-a-consensus-problem/cover.png"
 coverAlt: "Two translucent teal server towers on separate platforms with a glowing amber key between them, a clock on the dashed line to the right tower, and a faint second key arriving above it."
 ---

@@ -243,6 +243,12 @@ ol {
   white-space: nowrap;
   font-family: var(--font-sans);
 }
+.tag-life {
+  border-color: rgba(40, 200, 64, 0.3);
+  color: #28a836;
+}
+.blog-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+
 
 /* ─── BUTTONS ─── */
 .btn-primary {
