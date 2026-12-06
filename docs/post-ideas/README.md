@@ -10,6 +10,7 @@ Working notes for blog posts. Tags used across files: [A] Aditya's idea or claim
 | World models: JEPA vs. spatial 3D vs. VLAs/pixel generators | `world-models-jepa-vs-generative.md` | `llms-take-the-checkable-work` |
 | What scale can't buy: RLVR limits + brain arithmetic | `rlvr-and-brain-arithmetic.md` | `llms-take-the-checkable-work` |
 | Reviewing Amazon's Ergo open-weight model | `amazon-ergo-review.md` | `llms-take-the-checkable-work` (open platforms) |
+| EPS, P/E, growth, PEG and DCF across 1, 3 and 10 years | `valuation-metrics-across-horizons.md` | voice note, 2026-12-05 |
 
 ## Published (archived in `published/`)
 

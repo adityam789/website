@@ -35,6 +35,11 @@ import MingPipeline from './animations/MingPipeline';
 import NetworkVsTree from './animations/NetworkVsTree';
 import TreeVsForest from './animations/TreeVsForest';
 import FlowPath from './animations/FlowPath';
+import PeHistory from './animations/PeHistory';
+import EpsVsCash from './animations/EpsVsCash';
+import HorizonScorecard from './animations/HorizonScorecard';
+import DcfLab from './animations/DcfLab';
+import MetricScale from './charts/MetricScale';
 import { splitLayers } from '@/lib/layers';
 import styles from './PostBody.module.css';
 
@@ -164,6 +169,14 @@ const components: Components = {
     if (className === 'language-motion-colocated-join') return <ColocatedJoin />;
     if (className === 'language-motion-ming-pipeline') return <MingPipeline />;
     if (className === 'language-motion-flow-path') return <FlowPath />;
+    if (className === 'language-motion-pe-history') return <PeHistory />;
+    if (className === 'language-motion-eps-vs-cash') return <EpsVsCash />;
+    if (className === 'language-motion-horizon-scorecard') return <HorizonScorecard />;
+    if (className === 'language-motion-dcf-lab') return <DcfLab />;
+    if (className?.startsWith('language-chart-scale-')) {
+      const m = className.slice('language-chart-scale-'.length);
+      if (['quality', 'pe', 'growth', 'peg', 'dcf'].includes(m)) return <MetricScale metric={m as 'quality'} />;
+    }
     if (className === 'language-motion-network-vs-tree') return <NetworkVsTree />;
     if (className === 'language-motion-tree-vs-forest') return <TreeVsForest />;
     if (className) {
