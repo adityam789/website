@@ -99,12 +99,12 @@ The frontier going forward is models that **keep improving from their own experi
 
 ## Further reading
 
-- *A Cheap Verifier is Good Enough*
-- *Rubric-ARM*
-- *How Far Can Unsupervised RLVR Go* (ICLR 2026)
-- *On Predictability of RL Dynamics*
-- *Continual Learning Bench*
-- *Reward Is Enough: LLMs Are In-Context RL Learners* (ICLR 2026)
-- Nathan Lambert, *Pushing Frontiers in Open Language Model Post-Training* (slides) and Interconnects
+- [A Cheap Verifier is Good Enough: LLM Post-training is Robust to Erroneous Rewards](https://arxiv.org/abs/2609.33467)
+- [Alternating Reinforcement Learning for Rubric-Based Reward Modeling](https://arxiv.org/abs/2602.01511) (Rubric-ARM)
+- [How Far Can Unsupervised RLVR Scale LLM Training?](https://arxiv.org/abs/2603.08660) (ICLR 2026)
+- [On Predictability of Reinforcement Learning Dynamics for Large Language Models](https://arxiv.org/abs/2510.00553) (AlphaRL, ICLR 2026)
+- [Continual Learning Bench](https://arxiv.org/abs/2606.05661)
+- [Reward Is Enough: LLMs Are In-Context Reinforcement Learners](https://arxiv.org/abs/2506.06303) (ICLR 2026)
+- Nathan Lambert, [Pushing Frontiers in Open Language Model Post-Training](https://natolambert.com/slides/2026/cornell-post-training/talk) (slides) and [his Interconnects write-up](https://www.interconnects.ai/p/my-recent-talks-on-the-state-of-post)
 
 *Next in the series: how on-policy distillation actually works (coming soon).*
