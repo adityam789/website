@@ -9,8 +9,8 @@ Working notes for blog posts. Tags used across files: [A] Aditya's idea or claim
 | Representation collapse, visually | `representation-collapse-visually.md` | `llms-take-the-checkable-work` |
 | World models: JEPA vs. spatial 3D vs. VLAs/pixel generators | `world-models-jepa-vs-generative.md` | `llms-take-the-checkable-work` |
 | What scale can't buy: RLVR limits + brain arithmetic | `rlvr-and-brain-arithmetic.md` | `llms-take-the-checkable-work` |
-| Reviewing Amazon's Ergo open-weight model | `amazon-ergo-review.md` | `llms-take-the-checkable-work` (open platforms) |
-| EPS, P/E, growth, PEG and DCF across 1, 3 and 10 years | `valuation-metrics-across-horizons.md` | voice note, 2026-12-05 |
+| Reviewing Amazon's Ergo open-weight model (hands-on; pt 1 of the post-training series already covers the architecture) | `amazon-ergo-review.md` | `llms-take-the-checkable-work` (open platforms) |
+| Series pt 3: How on-policy distillation actually works (full draft; pts 1 and 2 are live) | `how-on-policy-distillation-works.md` | Post-training & Amazon Ergo chat, 2026-12-11 |
 
 ## Published (archived in `published/`)
 
@@ -23,5 +23,8 @@ Outlines and research notes for posts that are already live. Kept for reference,
 | `every-serious-agent-harness-makes-the-same-four-moves.md` | `published/every-harness-makes-the-same-four-moves.md` |
 | `idempotency-keys-are-a-consensus-problem.md` | `published/global-cache-rabbit-hole.md` |
 | `where-does-the-row-live.md` | `published/indexing-partitioning-sharding.md` (also defines the **layered** post format) |
+| `five-numbers-three-horizons.md` | `published/valuation-metrics-across-horizons.md` |
+| `amazon-ergo-explained.md` | `published/amazon-ergo-explained.md` (series pt 1) |
+| `post-training-after-rlvr.md` | `published/post-training-after-rlvr.md` (series pt 2) |
 
 When a backlog idea ships: update its Status line, move it to `published/`, and move its row here.
