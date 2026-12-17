@@ -26,5 +26,6 @@ Outlines and research notes for posts that are already live. Kept for reference,
 | `five-numbers-three-horizons.md` | `published/valuation-metrics-across-horizons.md` |
 | `amazon-ergo-explained.md` | `published/amazon-ergo-explained.md` (series pt 1) |
 | `post-training-after-rlvr.md` | `published/post-training-after-rlvr.md` (series pt 2) |
+| `dreaming-is-rl-with-a-good-memory.md` | `published/dreaming-is-rl-with-a-good-memory.md` ([?] notes checked against the paper) |
 
 When a backlog idea ships: update its Status line, move it to `published/`, and move its row here.
