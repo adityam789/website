@@ -91,6 +91,12 @@ const components: Components = {
       {children}
     </h3>
   ),
+  // Only used inside "go deeper" cards (h2/h3 aren't allowed there), e.g. the sections of a script.
+  h4: ({ children, id }) => (
+    <h4 id={id} className={styles.h4}>
+      {children}
+    </h4>
+  ),
   a: ({ href = '', children }) => {
     const external = href.startsWith('http');
     return (

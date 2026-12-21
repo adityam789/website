@@ -55,6 +55,25 @@
   scroll-margin-top: calc(var(--nav-h) + 24px);
 }
 
+/* Small section label, used inside "go deeper" cards. Sans, not bold serif: bold marks emphasis in the text. */
+.h4 {
+  margin: 2.2em 0 0.6em;
+  padding-top: 1.1em;
+  border-top: 0.5px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  scroll-margin-top: calc(var(--nav-h) + 24px);
+}
+
+.deepBody > .h4:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
 .anchor {
   position: absolute;
   left: -1.1em;
