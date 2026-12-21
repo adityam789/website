@@ -34,6 +34,28 @@ export interface PostMeta {
   readMinutes: number;
   /** Extra minutes inside collapsed "go deeper" blocks (0 for ordinary posts). */
   deepMinutes: number;
+  /** Companion pages nested under this post (see getPages). */
+  pageCount: number;
+}
+
+/**
+ * A companion page: a long appendix that belongs to one post (a full script, a dataset walkthrough, a deeper branch).
+ * Lives at src/content/blog/<post>/<page>.md, is served at /blog/<post>/<page>, and is not listed on /blog by itself.
+ * Frontmatter: title, optional excerpt, optional order (lower first; ties sort by title).
+ */
+export interface PageMeta {
+  parent: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  order: number;
+  readMinutes: number;
+  href: string;
+}
+
+export interface Page extends PageMeta {
+  content: string;
+  toc: TocItem[];
 }
 
 export interface TocItem {
@@ -42,6 +64,8 @@ export interface TocItem {
   depth: 2 | 3;
   /** A collapsed "go deeper" block rather than a heading. */
   deep?: boolean;
+  /** A link card to a companion page rather than a heading. */
+  page?: boolean;
 }
 
 export interface Post extends PostMeta {
@@ -54,12 +78,16 @@ function stripInline(s: string) {
 }
 
 /** Extract h2/h3 headings (outside code fences) with ids matching rehype-slug, plus "go deeper" blocks. */
-function buildToc(content: string): TocItem[] {
+function buildToc(content: string, pageTitles: Record<string, string> = {}): TocItem[] {
   const slugger = new GithubSlugger();
   const toc: TocItem[] = [];
   for (const seg of splitLayers(content)) {
     if (seg.kind === 'deep') {
       toc.push({ id: seg.id, text: seg.title, depth: 3, deep: true });
+      continue;
+    }
+    if (seg.kind === 'page') {
+      toc.push({ id: seg.id, text: pageTitles[seg.slug] ?? seg.slug, depth: 3, page: true });
       continue;
     }
     let inFence = false;
@@ -78,6 +106,7 @@ function buildToc(content: string): TocItem[] {
 function parse(slug: string): Post {
   const raw = fs.readFileSync(path.join(BLOG_DIR, `${slug}.md`), 'utf8');
   const { data, content } = matter(raw);
+  const pages = getPages(slug);
   const segs = splitLayers(content);
   const words = segs.filter(s => s.kind === 'main').reduce((n, s) => n + countWords(s.md), 0);
   const deepWords = segs.filter(s => s.kind === 'deep').reduce((n, s) => n + countWords(s.md), 0);
@@ -92,8 +121,9 @@ function parse(slug: string): Post {
     draft: Boolean(data.draft),
     readMinutes: Math.max(1, Math.round(words / WPM)),
     deepMinutes: Math.round(deepWords / WPM),
+    pageCount: pages.length,
     content,
-    toc: buildToc(content),
+    toc: buildToc(content, Object.fromEntries(pages.map(p => [p.slug, p.title]))),
   };
 }
 
@@ -108,7 +138,7 @@ export function getAllPosts(): PostMeta[] {
     .map(p => ({
       slug: p.slug, title: p.title, excerpt: p.excerpt, date: p.date,
       tags: p.tags, cover: p.cover, coverAlt: p.coverAlt, draft: p.draft, readMinutes: p.readMinutes,
-      deepMinutes: p.deepMinutes,
+      deepMinutes: p.deepMinutes, pageCount: p.pageCount,
     }));
 }
 
@@ -117,6 +147,50 @@ export function getPost(slug: string): Post | null {
   if (!fs.existsSync(file)) return null;
   const post = parse(slug);
   return post.draft ? null : post;
+}
+
+function parsePage(parent: string, slug: string): Page {
+  const raw = fs.readFileSync(path.join(BLOG_DIR, parent, `${slug}.md`), 'utf8');
+  const { data, content } = matter(raw);
+  return {
+    parent,
+    slug,
+    title: data.title ?? slug,
+    excerpt: data.excerpt ?? '',
+    order: typeof data.order === 'number' ? data.order : 0,
+    readMinutes: Math.max(1, Math.round(countWords(content) / WPM)),
+    href: `/blog/${parent}/${slug}`,
+    content,
+    toc: buildToc(content),
+  };
+}
+
+/** Companion pages of a post, in reading order. */
+export function getPages(parent: string): PageMeta[] {
+  const dir = path.join(BLOG_DIR, parent);
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return [];
+  return fs
+    .readdirSync(dir)
+    .filter(f => f.endsWith('.md'))
+    .map(f => parsePage(parent, f.replace(/\.md$/, '')))
+    .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
+    .map(p => ({
+      parent: p.parent, slug: p.slug, title: p.title, excerpt: p.excerpt,
+      order: p.order, readMinutes: p.readMinutes, href: p.href,
+    }));
+}
+
+/** Every companion page of every published post (for static params, the sitemap and search). */
+export function getAllPages(): PageMeta[] {
+  return getAllPosts().flatMap(p => getPages(p.slug));
+}
+
+/** One companion page, or null if it or its post doesn't exist (or the post is a draft). */
+export function getPage(parent: string, slug: string): Page | null {
+  if (!getPost(parent)) return null;
+  const file = path.join(BLOG_DIR, parent, `${slug}.md`);
+  if (!fs.existsSync(file)) return null;
+  return parsePage(parent, slug);
 }
 
 export function formatDate(iso: string) {

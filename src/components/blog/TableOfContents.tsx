@@ -8,6 +8,7 @@ export interface TocItem {
   text: string;
   depth: 2 | 3;
   deep?: boolean;
+  page?: boolean;
 }
 
 export default function TableOfContents({ items }: { items: TocItem[] }) {
@@ -36,13 +37,14 @@ export default function TableOfContents({ items }: { items: TocItem[] }) {
   const list = (
     <ol className={styles.list}>
       {items.map(i => (
-        <li key={i.id} className={`${i.depth === 3 ? styles.sub : ''} ${i.deep ? styles.deep : ''}`}>
+        <li key={i.id} className={`${i.depth === 3 ? styles.sub : ''} ${i.deep || i.page ? styles.deep : ''}`}>
           <a
             href={`#${i.id}`}
             className={`${styles.link} ${active === i.id ? styles.active : ''}`}
             aria-current={active === i.id ? 'location' : undefined}
           >
             {i.deep && <span className={styles.deepMark}>deeper</span>}
+            {i.page && <span className={styles.deepMark}>page</span>}
             {i.text}
           </a>
         </li>

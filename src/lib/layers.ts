@@ -8,11 +8,14 @@ import GithubSlugger from 'github-slugger';
  *   :::
  *
  * They render collapsed (a <details> card) and are counted apart from the main read time.
+ *
+ * A line `:::page <slug>` places a link card to a companion page (src/content/blog/<post>/<slug>.md).
  * Pure module (no fs) so both lib/blog.ts and PostBody can use it.
  */
 export type Segment =
   | { kind: 'main'; md: string }
-  | { kind: 'deep'; md: string; title: string; id: string; minutes: number };
+  | { kind: 'deep'; md: string; title: string; id: string; minutes: number }
+  | { kind: 'page'; slug: string; id: string };
 
 export const WPM = 220;
 
@@ -46,6 +49,12 @@ export function splitLayers(content: string): Segment[] {
   for (const line of content.split('\n')) {
     if (line.startsWith('```')) inFence = !inFence;
     if (!inFence) {
+      const page = /^:::page\s+([a-z0-9-]+)\s*$/.exec(line);
+      if (page && !deep) {
+        flush();
+        out.push({ kind: 'page', slug: page[1], id: `page-${page[1]}` });
+        continue;
+      }
       const open = /^:::deep\s+(.+)$/.exec(line);
       if (open && !deep) {
         flush();

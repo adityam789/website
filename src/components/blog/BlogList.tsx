@@ -39,7 +39,10 @@ export default function BlogList({ posts }: { posts: (PostMeta & { dateLabel: st
             </span>
             <div className="blog-meta">
               <span className="blog-tags"><TopicTags tags={p.tags} /></span>
-              <span className="blog-date">{p.dateLabel} · {p.readMinutes} min</span>
+              <span className="blog-date">
+                {p.dateLabel} · {p.readMinutes} min
+                {p.pageCount > 0 && ` · +${p.pageCount} ${p.pageCount === 1 ? 'page' : 'pages'}`}
+              </span>
             </div>
           </Link>
         ))}

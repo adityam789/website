@@ -54,7 +54,8 @@ src/components/blog/  PostBody (markdown renderer + custom elements), Ladder, Ta
                       diagrams/ + charts/ (static SVG), motion/ (animation kit: useClock, MotionFigure, math, road),
                       animations/ (animated client figures; see FEATURE_RECIPES §4.5)
 src/lib/blog.ts       getAllPosts/getPost/formatDate (readMinutes + deepMinutes)
-src/lib/layers.ts     splitLayers: `:::deep Title … :::` blocks for layered posts (pure, used by blog.ts and PostBody)
+src/lib/layers.ts     splitLayers: `:::deep Title … :::` blocks and `:::page <slug>` cards for layered posts (pure, used by blog.ts and PostBody)
+src/content/blog/<slug>/<page>.md  companion pages of a post (getPages/getPage in lib/blog.ts; card: components/blog/PageCard)
 public/blog/<slug>/   post images (add known sizes to IMAGE_SIZES in PostBody.tsx)
 src/lib/dmp/          config.ts (navigationMode), tokens.ts
 src/data/rq.ts        /rq questions, acts, style-based tropes, line pools (match/twist/original), platforms (client + server)
@@ -112,6 +113,7 @@ and the CV `.tex`.
 | `/about` | server | Bio, quick facts, skills, certs, awards |
 | `/blog` | server | Lists published posts (from `src/content/blog/*.md`, linked) then "coming soon" placeholders (`UPCOMING`). Topic filters work; multi-topic posts appear under each of their topics |
 | `/blog/[slug]` | server (SSG) | Markdown post: `lib/blog.ts` (gray-matter frontmatter, TOC, read time) → `components/blog/PostBody` (react-markdown + remark-gfm + rehype-slug), sticky `TableOfContents`, cover image, OG/Twitter metadata |
+| `/blog/[slug]/[page]` | server (SSG) | Companion page of a post (`src/content/blog/<slug>/<page>.md`): breadcrumb, "page X of N", own TOC, prev/next/back cards; parent's topics and cover for metadata; unknown pages 404 (`dynamicParams = false`) |
 | `/contact` | client | Form `onSubmit` just `alert('Form submission coming soon!')` — not wired to anything |
 | `/dmp` | client | Not linked from nav/footer (hidden). Alt domain `mahi.run/dmp` in its OG metadata |
 | `/rq` | client | Meet-cute.exe quiz (every ending is a win: no score shown; write-ins; first-date card). Hidden like `/dmp`: Nav shows logo + toggle, Footer hidden, `noindex`, disallowed in robots, not in sitemap |
