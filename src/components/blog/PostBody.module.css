@@ -95,7 +95,7 @@
 }
 
 /* ── links ── */
-.body a:not(.anchor) {
+.body a:not(.anchor):not([data-card]) {
   color: var(--text-primary);
   text-decoration: underline;
   text-decoration-color: var(--accent-border);
@@ -104,7 +104,7 @@
   transition: color 0.15s, text-decoration-color 0.15s;
 }
 
-.body a:not(.anchor):hover {
+.body a:not(.anchor):not([data-card]):hover {
   color: var(--accent);
   text-decoration-color: var(--accent);
 }

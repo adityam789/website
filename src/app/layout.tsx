@@ -7,7 +7,7 @@ import Footer from '../components/Footer';
 import ScrollProgress from '../components/ScrollProgress';
 import PointerGlow from '../components/PointerGlow';
 import CommandPalette, { type PaletteItem } from '../components/CommandPalette';
-import { getAllPosts } from '../lib/blog';
+import { getAllPages, getAllPosts, getPost } from '../lib/blog';
 import { site, NAV_LINKS, RESUME_TRACKS } from '../data/site';
 import { CASE_STUDIES } from '../data/work';
 
@@ -58,6 +58,11 @@ function paletteItems(): PaletteItem[] {
     { label: 'Home', group: 'Pages', href: '/' },
     ...NAV_LINKS.map(l => ({ label: l.label[0].toUpperCase() + l.label.slice(1), group: 'Pages', href: l.href })),
     ...getAllPosts().map(p => ({ label: p.title, group: 'Writing', href: `/blog/${p.slug}` })),
+    ...getAllPages().map(p => ({
+      label: `${p.title} · ${getPost(p.parent)?.title.split(': ')[0] ?? ''}`,
+      group: 'Writing',
+      href: p.href,
+    })),
     ...CASE_STUDIES.map(c => ({ label: c.title, group: 'Case study', href: `/work#${c.slug}` })),
     { label: 'Toggle dark mode', group: 'Action', action: 'theme' as const },
     ...RESUME_TRACKS.flatMap((t, i) => [

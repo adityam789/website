@@ -41,6 +41,8 @@ import HorizonScorecard from './animations/HorizonScorecard';
 import DcfLab from './animations/DcfLab';
 import MetricScale from './charts/MetricScale';
 import { splitLayers } from '@/lib/layers';
+import type { PageMeta } from '@/lib/blog';
+import PageCard, { pageMeta } from './PageCard';
 import styles from './PostBody.module.css';
 
 /** Known image sizes (px) so next/image can reserve space without layout shift. */
@@ -204,13 +206,19 @@ function Md({ md }: { md: string }) {
   );
 }
 
-export default function PostBody({ content }: { content: string }) {
+export default function PostBody({ content, pages = [] }: { content: string; pages?: PageMeta[] }) {
   return (
     <div className={styles.body}>
-      {splitLayers(content).map((seg, i) =>
-        seg.kind === 'main' ? (
-          <Md key={i} md={seg.md} />
-        ) : (
+      {splitLayers(content).map((seg, i) => {
+        if (seg.kind === 'main') return <Md key={i} md={seg.md} />;
+        if (seg.kind === 'page') {
+          // `:::page <slug>`: a link card to a companion page; an unknown slug renders nothing.
+          const p = pages.find(x => x.slug === seg.slug);
+          return p ? (
+            <PageCard key={i} id={seg.id} href={p.href} title={p.title} excerpt={p.excerpt} meta={pageMeta(p)} />
+          ) : null;
+        }
+        return (
           // Layered posts: optional depth, collapsed by default; works without JS.
           <details key={i} id={seg.id} className={styles.deep}>
             <summary className={styles.deepSummary}>
@@ -222,8 +230,8 @@ export default function PostBody({ content }: { content: string }) {
               <Md md={seg.md} />
             </div>
           </details>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }

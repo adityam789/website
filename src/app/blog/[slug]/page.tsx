@@ -5,7 +5,8 @@ import type { Metadata } from 'next';
 import PostBody from '../../../components/blog/PostBody';
 import TableOfContents from '../../../components/blog/TableOfContents';
 import Reveal from '../../../components/Reveal';
-import { formatDate, getAllPosts, getPost } from '../../../lib/blog';
+import { formatDate, getAllPosts, getPages, getPost } from '../../../lib/blog';
+import PageCard, { pageMeta } from '../../../components/blog/PageCard';
 import styles from './post.module.css';
 import TopicTags from '../../../components/blog/TopicTags';
 
@@ -44,6 +45,11 @@ export default async function PostPage({ params }: Props) {
   const post = getPost(slug);
   if (!post) notFound();
 
+  const pages = getPages(post.slug);
+  // Pages placed inline with `:::page <slug>` are skipped in the end-of-post list.
+  const placed = new Set(post.toc.filter(t => t.page).map(t => t.id.replace(/^page-/, '')));
+  const unplaced = pages.filter(p => !placed.has(p.slug));
+
   const [title, ...rest] = post.title.split(': ');
   const subtitle = rest.join(': ');
 
@@ -62,6 +68,14 @@ export default async function PostPage({ params }: Props) {
                 <>
                   <span aria-hidden>·</span>
                   <span>+{post.deepMinutes} min if you go deeper</span>
+                </>
+              )}
+              {pages.length > 0 && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>
+                    {pages.length === 1 ? '1 companion page' : `${pages.length} companion pages`}
+                  </span>
                 </>
               )}
             </div>
@@ -91,7 +105,16 @@ export default async function PostPage({ params }: Props) {
         <div className={styles.layout}>
           <TableOfContents items={post.toc} />
           <div className={styles.column}>
-            <PostBody content={post.content} />
+            <PostBody content={post.content} pages={pages} />
+
+            {unplaced.length > 0 && (
+              <nav className={styles.pages} aria-label="Companion pages">
+                <p className="label-caps">companion pages</p>
+                {unplaced.map(p => (
+                  <PageCard key={p.slug} href={p.href} title={p.title} excerpt={p.excerpt} meta={pageMeta(p)} />
+                ))}
+              </nav>
+            )}
 
             <footer className={styles.footer}>
               <p>Thanks for reading. If you disagree, or have a better check, I&apos;d like to hear it.</p>
