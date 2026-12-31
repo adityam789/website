@@ -39,6 +39,11 @@ import PeHistory from './animations/PeHistory';
 import EpsVsCash from './animations/EpsVsCash';
 import HorizonScorecard from './animations/HorizonScorecard';
 import DcfLab from './animations/DcfLab';
+import FourBoards from './animations/FourBoards';
+import Reweight from './animations/Reweight';
+import RerunLuck from './animations/RerunLuck';
+import WhoGrades from './animations/WhoGrades';
+import FairBaseline from './animations/FairBaseline';
 import MetricScale from './charts/MetricScale';
 import { splitLayers } from '@/lib/layers';
 import type { PageMeta } from '@/lib/blog';
@@ -56,6 +61,7 @@ const IMAGE_SIZES: Record<string, [number, number]> = {
   'decision-card.png': [1254, 1254],
   'same-facts-two-orders.png': [1672, 941],
   'montage-pipeline.png': [1672, 941],
+  'landscape-map.png': [1672, 941],
 };
 
 const PILLS: Record<string, string> = {
@@ -181,6 +187,11 @@ const components: Components = {
     if (className === 'language-motion-eps-vs-cash') return <EpsVsCash />;
     if (className === 'language-motion-horizon-scorecard') return <HorizonScorecard />;
     if (className === 'language-motion-dcf-lab') return <DcfLab />;
+    if (className === 'language-motion-four-boards') return <FourBoards />;
+    if (className === 'language-motion-reweight') return <Reweight />;
+    if (className === 'language-motion-rerun-luck') return <RerunLuck />;
+    if (className === 'language-motion-who-grades') return <WhoGrades />;
+    if (className === 'language-motion-fair-baseline') return <FairBaseline />;
     if (className?.startsWith('language-chart-scale-')) {
       const m = className.slice('language-chart-scale-'.length);
       if (['quality', 'pe', 'growth', 'peg', 'dcf'].includes(m)) return <MetricScale metric={m as 'quality'} />;
